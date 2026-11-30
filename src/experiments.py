@@ -26,7 +26,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import LABELS, POOL_CONFIGS, best_config, report_youtube, test_sets, training_pool, write_preds  # noqa: E402
 from preprocess import preprocess  # noqa: E402
 
-OUT, CV, PRED, MODELS_DIR = "outputs/final/", "outputs/final/cv/", "outputs/final/preds/", "models/"
+OUT, PRED, MODELS_DIR = "outputs/final/", "outputs/final/preds/", "models/"
+# CV results are per training pool: C's in cv/, D's (with the YouTube labels) in cv_D/, so resuming never mixes pools
+CV = "outputs/final/cv/" if best_config() == "C" else f"outputs/final/cv_{best_config()}/"
 KINDS = ["M1", "M2", "M3", "M4", "M5"]
 NAMES = {"M1": "TF-IDF + LogReg (class weights)", "M2": "TF-IDF + SMOTE + LogReg", "M3": "Frozen IndicBERT v2 + SMOTE + LogReg",
          "M4": "Fine-tuned IndicBERT v2 (Round 2 head)", "M5": "SASN: sarcasm-aware stance network (proposed)"}
@@ -151,7 +153,12 @@ def run_cv(kinds=KINDS):
         kind, encoder, settings = spec(tag)
         for k, (tr, te) in enumerate(fs):
             path = f"{CV}{tag}_fold{k}.json"
-            if os.path.exists(path):
+            if os.path.exists(path):  # resume: a finished fold is kept, but only if it was made the same way
+                done = json.load(open(path))
+                assert done["config"] == cfg and done["n"] == len(te) and done.get("settings", settings) == settings, (
+                    f"{path} was made with config {done['config']}, {done['n']} held-out rows, settings "
+                    f"{done.get('settings')}; now {cfg}, {len(te)}, {settings}: move it away to rerun")
+                print(f"== CV {tag} fold {k}: already done (macro-F1 {done['macro_f1']:.3f}), skipped", flush=True)
                 continue
             t0 = time.time()
             print(f"== CV {tag} fold {k}: train {len(tr)}, held-out {len(te)}", flush=True)
@@ -566,6 +573,28 @@ def selfcheck():
     e = ensemble_cv(["A", "B"])
     assert 0 < e["macro_f1_mean"] <= 1 and len(e["folds"]) == K
     np.testing.assert_allclose(apply_offsets(np.array([[0.5, 0.3, 0.2]]), (0, 0, 0)), [[0.5, 0.3, 0.2]], atol=1e-6)
+    # resume: finished folds are skipped unchanged, missing ones rerun on the same fold list, a foreign file is refused
+    global training_pool, best_config, report_youtube
+    toy = pool.drop(columns="key")
+    training_pool, best_config, report_youtube = (lambda cfg: toy), (lambda: "C"), (lambda: False)
+    CV = tempfile.mkdtemp() + "/"
+    run_cv(["M1"])
+    first = {k: open(f"{CV}M1_fold{k}.json").read() for k in range(K)}
+    for k in (3, 4):
+        os.remove(f"{CV}M1_fold{k}.json")
+    run_cv(["M1"])
+    again = {k: open(f"{CV}M1_fold{k}.json").read() for k in range(K)}
+    assert all(again[k] == first[k] for k in range(3))  # untouched
+    strip = lambda s: {k: v for k, v in json.loads(s).items() if k != "minutes"}  # noqa: E731
+    assert all(strip(again[k]) == strip(first[k]) for k in (3, 4))  # same folds -> same results
+    bad = json.loads(first[0])
+    bad["config"] = "D"
+    json.dump(bad, open(f"{CV}M1_fold0.json", "w"))
+    try:
+        run_cv(["M1"])
+        raise AssertionError("a fold file from another pool was reused")
+    except AssertionError as e:
+        assert "move it away" in str(e)
     print("experiments.py self-check passed (no network, no GPU)")
 
 

@@ -1,0 +1,63 @@
+{
+ "tag": "M5-muril",
+ "kind": "M5",
+ "encoder": "google/muril-base-cased",
+ "settings": {},
+ "fold": 0,
+ "config": "C",
+ "n": 1055,
+ "macro_f1": 0.7267,
+ "accuracy": 0.7412,
+ "macro_f1_by_language": {
+  "en": 0.6715,
+  "hi": 0.7504
+ },
+ "per_class": {
+  "Favour": {
+   "precision": 0.7871,
+   "recall": 0.7002,
+   "f1": 0.7411,
+   "support": 417
+  },
+  "Against": {
+   "precision": 0.6515,
+   "recall": 0.6825,
+   "f1": 0.6667,
+   "support": 189
+  },
+  "None": {
+   "precision": 0.7428,
+   "recall": 0.804,
+   "f1": 0.7722,
+   "support": 449
+  }
+ },
+ "minutes": 3.97,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.5443,
+   "minutes": 0.65
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.5779,
+   "minutes": 1.29
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.5859,
+   "minutes": 1.92
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.6092,
+   "minutes": 2.55
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.6378,
+   "minutes": 3.19
+  }
+ ]
+}
