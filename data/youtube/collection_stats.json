@@ -1,0 +1,186 @@
+{
+ "videos_listed": 40,
+ "videos_with_comments": 40,
+ "videos_failed": {},
+ "downloaded": 5727,
+ "kept": 1864,
+ "removed_by_filter": {
+  "link_only_or_empty": 3,
+  "emoji_only": 116,
+  "under_3_words": 353,
+  "not_hindi": 3385,
+  "exact_duplicate": 2,
+  "near_duplicate": 4
+ },
+ "script_split": {
+  "romanised": 904,
+  "devanagari": 868,
+  "mixed": 92
+ },
+ "has_emoji": {
+  "no": 1126,
+  "yes": 738
+ },
+ "per_video": {
+  "1V-vezohFeg": {
+   "downloaded": 150,
+   "kept": 53
+  },
+  "UQr0wGqvfe4": {
+   "downloaded": 150,
+   "kept": 39
+  },
+  "Fzs5fEbT4ic": {
+   "downloaded": 150,
+   "kept": 17
+  },
+  "7LmXI7YlsVQ": {
+   "downloaded": 150,
+   "kept": 23
+  },
+  "nPa-7EMezuo": {
+   "downloaded": 150,
+   "kept": 14
+  },
+  "_lZVwDgaG7o": {
+   "downloaded": 150,
+   "kept": 42
+  },
+  "pjmAnQ7xUkk": {
+   "downloaded": 148,
+   "kept": 89
+  },
+  "0Zs6SfN08o0": {
+   "downloaded": 150,
+   "kept": 41
+  },
+  "HgBQ9LUqz_A": {
+   "downloaded": 150,
+   "kept": 32
+  },
+  "_UbkDqt_RY4": {
+   "downloaded": 150,
+   "kept": 72
+  },
+  "zqvLv6AiQi8": {
+   "downloaded": 106,
+   "kept": 51
+  },
+  "XXPsWK-FHLI": {
+   "downloaded": 150,
+   "kept": 58
+  },
+  "5aZP85yxhMQ": {
+   "downloaded": 150,
+   "kept": 89
+  },
+  "y_T0L3ph2sU": {
+   "downloaded": 150,
+   "kept": 100
+  },
+  "dsJthbWVkLQ": {
+   "downloaded": 150,
+   "kept": 49
+  },
+  "icQ7htDQdws": {
+   "downloaded": 150,
+   "kept": 54
+  },
+  "_XugW-yg2XI": {
+   "downloaded": 150,
+   "kept": 7
+  },
+  "syQCKbjZlyo": {
+   "downloaded": 150,
+   "kept": 36
+  },
+  "S0u5Lg7rvhk": {
+   "downloaded": 150,
+   "kept": 19
+  },
+  "3Ygy-3roeuU": {
+   "downloaded": 150,
+   "kept": 58
+  },
+  "GROoz8Ht8JM": {
+   "downloaded": 99,
+   "kept": 31
+  },
+  "4xiE90yragE": {
+   "downloaded": 150,
+   "kept": 44
+  },
+  "5Y2q_OIKmD4": {
+   "downloaded": 150,
+   "kept": 52
+  },
+  "hXrQdy0DJhQ": {
+   "downloaded": 150,
+   "kept": 94
+  },
+  "CaKNt_3NWO8": {
+   "downloaded": 150,
+   "kept": 38
+  },
+  "F_vO_f10OgY": {
+   "downloaded": 150,
+   "kept": 30
+  },
+  "2E19CbiT8mg": {
+   "downloaded": 62,
+   "kept": 24
+  },
+  "-EHJ6aeITl0": {
+   "downloaded": 150,
+   "kept": 26
+  },
+  "Gv4tkDTeV3o": {
+   "downloaded": 150,
+   "kept": 36
+  },
+  "uTwrLX-yEKk": {
+   "downloaded": 150,
+   "kept": 22
+  },
+  "4Ck3cDBWpv8": {
+   "downloaded": 62,
+   "kept": 34
+  },
+  "dWH6wPrW5yc": {
+   "downloaded": 150,
+   "kept": 64
+  },
+  "HzOY11hNLec": {
+   "downloaded": 150,
+   "kept": 67
+  },
+  "VxK8ETqGNfU": {
+   "downloaded": 150,
+   "kept": 59
+  },
+  "KmEYZQM7fB8": {
+   "downloaded": 150,
+   "kept": 52
+  },
+  "Znua7tNAbik": {
+   "downloaded": 150,
+   "kept": 21
+  },
+  "qRuSXjKtsO8": {
+   "downloaded": 150,
+   "kept": 72
+  },
+  "seFtsr6znts": {
+   "downloaded": 150,
+   "kept": 50
+  },
+  "lfDF1i3Kioo": {
+   "downloaded": 150,
+   "kept": 43
+  },
+  "NC2mTp2Kdac": {
+   "downloaded": 150,
+   "kept": 62
+  }
+ }
+}

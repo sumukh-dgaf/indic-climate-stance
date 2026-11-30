@@ -13,6 +13,8 @@ huggingface_hub==2.2.0
 joblib==1.5.3
 requests==2.32.5
 python-docx==1.2.0
+python-dotenv==1.2.4
+openpyxl==3.1.5
 
 # Transformers (Round 2). Installed and run on the development machine (RTX 5050, CPU smoke test + GPU check).
 # torch for an RTX 50-series card needs the CUDA 12.8 build:

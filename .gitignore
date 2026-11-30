@@ -29,3 +29,7 @@ data/review/translation_review_*.csv
 
 # editor settings
 .vscode/
+
+# YouTube data: the raw download (full comments, re-fetchable) stays local
+data/youtube/raw_comments.csv
+data/youtube/download_errors.json
