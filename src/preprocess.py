@@ -31,6 +31,40 @@ def clean(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+# ---------------- Final system: ONE preprocessing function for training AND inference
+# Fixed emoji lists for the emoji features (stance cues: laughing/smirking often marks mockery, anger/sadness concern).
+EMOJI_SETS = {"has_laughing": set("😂🤣😆😹😁😄😅"), "has_eye_roll_or_smirk": set("🙄😏😒🤨"),
+              "has_angry": set("😡😠🤬👿💢"), "has_sad_or_crying": set("😢😭😞😔☹🙁😥😿💔")}
+EMOJI_FEATURES = ["emoji_count"] + list(EMOJI_SETS)
+
+
+def _text(text):
+    import html
+    return unicodedata.normalize("NFC", html.unescape(text)) if isinstance(text, str) else ""  # None/NaN -> ""
+
+
+def emoji_features(text):
+    """{emoji_count, has_laughing, has_eye_roll_or_smirk, has_angry, has_sad_or_crying}, from the raw text."""
+    import demoji
+    found = demoji.findall_list(_text(text), desc=False)
+    base = {e.replace("️", "") for e in found}  # "☹️" and "☹" are the same emoji
+    return {"emoji_count": len(found), **{k: int(bool(base & s)) for k, s in EMOJI_SETS.items()}}
+
+
+def emoji_vector(text):
+    """Model input: count scaled to [0, 1] (capped at 10) and the four flags."""
+    f = emoji_features(text)
+    return [min(f["emoji_count"], 10) / 10] + [float(f[k]) for k in EMOJI_SETS]
+
+
+def preprocess(text):
+    """NFC, HTML entities, emoji -> text description (demoji), then clean(): URLs, @mentions, timestamps, repeats
+    (3+ identical characters -> 2), whitespace. Romanised text is kept as it is."""
+    import demoji
+    # emoji are replaced BEFORE clean() strips zero-width joiners, which would break sequences such as 🤦‍♂️
+    return clean(demoji.replace_with_desc(_text(text), sep=" "))
+
+
 def script_id(text, dominant=0.8):
     """hi / bn / latin from Unicode ranges only; 'mixed' if no script holds >= 80% of letters; 'other' if no letters."""
     counts = {"hi": 0, "bn": 0, "latin": 0}
@@ -76,4 +110,13 @@ if __name__ == "__main__":
     assert script_id("Climate change bahut serious hai") == "latin"
     assert script_id("Climate change is real भाई, अब तो बारिश का भी कोई pattern नहीं रहा।") == "mixed"
     assert script_id("🙏🌍 12:45") == "other"
+    # final-system preprocessing: emoji -> description, features from the raw text, no crash on odd input
+    assert preprocess("wah bhai 😂😂😂 @user https://x.co &amp; garmiii") == "wah bhai face with tears of joy face with tears of joy face with tears of joy & garmii"
+    assert preprocess("🤦‍♂️ नहीीीी") == "man facepalming नहीी"
+    f = emoji_features("हाँ हाँ बहुत गर्मी है 🙄😂😂 ☹️")
+    assert f == {"emoji_count": 4, "has_laughing": 1, "has_eye_roll_or_smirk": 1, "has_angry": 0, "has_sad_or_crying": 1}, f
+    assert emoji_features("গরম 😡")["has_angry"] == 1 and emoji_vector("x 😡")[:2] == [0.1, 0.0]
+    for odd in ("", None, float("nan"), "এই গরম আর সহ্য হয় না", "ये गर्मी बहुत है", "   ", "😂"):
+        assert isinstance(preprocess(odd), str) and len(emoji_vector(odd)) == len(EMOJI_FEATURES)
+    assert preprocess(None) == "" and emoji_features("")["emoji_count"] == 0
     print("preprocess.py self-check passed")

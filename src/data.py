@@ -210,6 +210,92 @@ def write_preds(df, probs, path):
     return out
 
 
+# ---------------- Final system (instructor's objective): train on English + Hindi only, test on Hindi AND Bengali.
+# No Bengali text may enter a training pool, a validation split, SMOTE, cross-validation or model selection.
+YOUTUBE = "data/youtube/youtube_hindi_stance.csv"  # appears once Sumukh's labels are merged (src/merge_labels.py)
+POOL_CONFIGS = {"A": ["EN"], "B": ["EN", "HI-TR"], "C": ["EN", "HI-TR", "HI-SYN"], "D": ["EN", "HI-TR", "HI-SYN", "HI-YT"]}
+POOL_COLS = STD_COLS + ["group_id", "sarcasm", "family"]  # sarcasm "1"/"0", or "" = no sarcasm label (masked)
+
+
+def youtube_available():
+    return os.path.exists(YOUTUBE)
+
+
+def best_config():
+    """D (with the labelled YouTube comments) once they exist, else C."""
+    return "D" if youtube_available() else "C"
+
+
+def load_youtube():
+    """(train part, held-out test) of the labelled YouTube comments, or (None, None). The test is ~1/5 of the comments,
+    whole videos only (StratifiedGroupKFold by video_id, seed 42), so no test video is seen in training."""
+    if not youtube_available():
+        return None, None
+    from sklearn.model_selection import StratifiedGroupKFold
+    yt = pd.read_csv(YOUTUBE, dtype=str, keep_default_na=False)
+    yt = pd.DataFrame({"id": yt.id, "comment": yt.text, "stance": yt.stance, "language": "hi", "phenomenon": "",
+                       "source": "YouTube comment (human-labelled, single annotator)", "group_id": yt.video_id,
+                       "sarcasm": yt.sarcastic.map({"yes": "1", "no": "0"}), "family": "HI-YT"})
+    tr, te = next(StratifiedGroupKFold(5, shuffle=True, random_state=42).split(yt, yt.stance, yt.group_id))
+    return yt.iloc[tr].reset_index(drop=True), yt.iloc[te].reset_index(drop=True)
+
+
+def _family(name):
+    """One training family, train+val splits (cross-validation makes its own validation folds)."""
+    if name == "EN":
+        df = pd.concat([_read(ENG.format(s), language="en", phenomenon="").assign(group_id=lambda d: d.id)
+                        for s in ("train", "val")])
+        df["sarcasm"] = ""
+    elif name == "HI-TR":
+        raw = pd.concat([pd.read_csv(TRANSLATED.format("hi", s), dtype=str, keep_default_na=False) for s in ("train", "val")])
+        df = _std(raw.assign(phenomenon=""), "HI-TR").assign(group_id=raw.source_id.values, sarcasm="")  # = English id
+    elif name == "HI-SYN":
+        assert synthetic_complete(), "synthetic data incomplete"
+        s = pd.read_csv(SYNTHETIC, dtype=str, keep_default_na=False)
+        s = s[(s.language == "hi") & s.split.isin(["train", "val"])]
+        df = _std(s, "HI-SYN").assign(group_id=s.id.values, sarcasm=(s.phenomenon == "sarcasm").map({True: "1", False: "0"}).values)
+    elif name == "HI-YT":
+        df = load_youtube()[0]
+        assert df is not None, f"{YOUTUBE} not found: configuration D needs the labelled YouTube comments"
+    else:
+        raise ValueError(name)
+    return df.assign(family=name)[POOL_COLS].reset_index(drop=True)
+
+
+def assert_no_bengali(df, what="training pool"):
+    bn = (df.language == "bn") | (df.comment.map(lambda t: script_id(t, dominant=0.5)) == "bn")
+    assert not bn.any(), f"{int(bn.sum())} Bengali rows in the {what}: Bengali is test-only (zero-shot)"
+
+
+def training_pool(config):
+    df = pd.concat([_family(f) for f in POOL_CONFIGS[config]], ignore_index=True)
+    assert_no_bengali(df)
+    assert set(df.stance) <= set(LABELS) and (df.group_id != "").all()
+    return df
+
+
+def test_sets():
+    """Fixed test sets, never used for training or model selection. Bengali sets are zero-shot cross-lingual."""
+    syn = pd.read_csv(SYNTHETIC, dtype=str, keep_default_na=False)
+    syn = syn[syn.split == "test"]
+    pilot = _read(PILOT, source="team-authored pilot (synthetic)")
+    out = {"en_test": _read(ENG.format("test"), language="en", phenomenon="")}
+    for lang in ("hi", "bn"):
+        out[f"{lang}_translated"] = _read(TRANSLATED.format(lang, "test"), language=lang, phenomenon="")
+        out[f"{lang}_synthetic"] = _std(syn[syn.language == lang], "synthetic test")
+        out[f"{lang}_pilot"] = pilot[pilot.language == lang].reset_index(drop=True)
+        if lang == "hi" and youtube_available():
+            out["hi_youtube"] = load_youtube()[1][STD_COLS]  # the only REAL Hindi test set
+    return out
+
+
+def report_youtube():
+    msg = (f"[data] YouTube labels FOUND ({YOUTUBE}): configuration D and the hi_youtube test set are used"
+           if youtube_available() else f"[data] YouTube labels NOT found ({YOUTUBE}): running without them (best config C)")
+    print(msg)
+    return youtube_available()
+
+
 if __name__ == "__main__":
     import tempfile
     d = tempfile.mkdtemp()
@@ -267,4 +353,44 @@ if __name__ == "__main__":
     assert load_part("synthetic", "test") is None and synthetic_verified() == "no complete synthetic data"
     json.dump({"complete": True}, open(SYN_STATS, "w"))
     assert len(load_part("synthetic", "test")) == 2
+    # final system: toy files under module globals (works on a fresh clone without the git-ignored data)
+    ENG, TRANSLATED, PILOT, YOUTUBE = (os.path.join(d, n) for n in ("en_{}.csv", "{}_{}.csv", "pilot.csv", "yt.csv"))
+    lab = LABELS * 4
+    for s in ("train", "val", "test"):
+        pd.DataFrame({"id": [f"{s}{i}" for i in range(12)], "comment": [f"english {s} {i}" for i in range(12)], "stance": lab,
+                      "source": "GWSD"}).to_csv(ENG.format(s), index=False)
+        for lang, word in (("hi", "हिंदी"), ("bn", "বাংলা")):
+            pd.DataFrame({"id": [f"{lang}_{s}{i}" for i in range(12)], "source_id": [f"{s}{i}" for i in range(12)],
+                          "comment": [f"{word} {s} {i}" for i in range(12)], "stance": lab, "language": lang, "split": s,
+                          "source": "machine-translated"}).to_csv(TRANSLATED.format(lang, s), index=False)
+    pd.DataFrame([{"id": f"syn{l}{s}{i}", "comment": f"{'हिंदी' if l == 'hi' else 'বাংলা'} {s}{i}", "stance": LABELS[i % 3],
+                   "language": l, "phenomenon": "sarcasm" if i % 4 == 0 else "plain", "split": s, "source": "synthetic"}
+                  for l in ("hi", "bn") for s in ("train", "val", "test") for i in range(6)]).to_csv(SYNTHETIC, index=False)
+    pd.DataFrame({"id": ["P1", "P2"], "comment": ["हिंदी", "বাংলা"], "stance": ["None", "Favour"], "language": ["hi", "bn"],
+                  "phenomenon": "plain"}).to_csv(PILOT, index=False)
+    pc = training_pool("C")
+    assert set(pc.family) == {"EN", "HI-TR", "HI-SYN"} and len(pc) == 24 + 24 + 12
+    tr = pc[pc.family == "HI-TR"]
+    assert set(tr.group_id) == set(pc[pc.family == "EN"].group_id)  # a sentence and its translation share a group
+    assert set(pc[pc.family == "HI-SYN"].sarcasm) == {"0", "1"} and set(pc[pc.family != "HI-SYN"].sarcasm) == {""}
+    assert best_config() == "C" and "hi_youtube" not in test_sets()
+    try:
+        training_pool("D")
+        raise AssertionError("D without YouTube data did not fail")
+    except AssertionError as e:
+        assert "not found" in str(e)
+    try:
+        assert_no_bengali(pc.assign(comment="এটা বাংলা লেখা", language="hi").head(1))
+        raise AssertionError("Bengali text passed the guard")
+    except AssertionError as e:
+        assert "Bengali rows" in str(e)
+    pd.DataFrame({"id": [f"yt_{i}" for i in range(30)], "text": [f"garmi hai bhai {i}" for i in range(30)],
+                  "stance": LABELS * 10, "sarcastic": ["yes", "no", "no"] * 10, "video_id": [f"v{i % 10}" for i in range(30)]
+                  }).to_csv(YOUTUBE, index=False)
+    ytr, yte = load_youtube()
+    assert len(ytr) + len(yte) == 30 and not set(ytr.group_id) & set(yte.group_id)  # whole videos held out
+    assert best_config() == "D" and "HI-YT" in set(training_pool("D").family)
+    ts = test_sets()
+    assert list(ts) == ["en_test", "hi_translated", "hi_synthetic", "hi_pilot", "hi_youtube", "bn_translated", "bn_synthetic",
+                        "bn_pilot"] and set(ts["bn_synthetic"].language) == {"bn"}
     print("data.py self-check passed")
