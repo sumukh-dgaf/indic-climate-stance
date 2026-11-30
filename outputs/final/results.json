@@ -1,0 +1,872 @@
+{
+ "objective": "train English + Hindi only; test Hindi and Bengali (Bengali zero-shot)",
+ "best_config": "C",
+ "youtube_used": false,
+ "cv": {
+  "M1": {
+   "name": "TF-IDF + LogReg (class weights)",
+   "folds": [
+    0.6907,
+    0.6614,
+    0.6572,
+    0.6877,
+    0.659
+   ],
+   "macro_f1_mean": 0.6712,
+   "macro_f1_std": 0.0148,
+   "accuracy_mean": 0.6784,
+   "accuracy_std": 0.0147,
+   "by_language_mean": {
+    "en": 0.5986,
+    "hi": 0.7062
+   },
+   "by_language_std": {
+    "en": 0.0182,
+    "hi": 0.0151
+   },
+   "per_class_f1_mean": {
+    "Favour": 0.681,
+    "Against": 0.6369,
+    "None": 0.6957
+   },
+   "minutes_total": 0.5
+  },
+  "M2": {
+   "name": "TF-IDF + SMOTE + LogReg",
+   "folds": [
+    0.6904,
+    0.6586,
+    0.6631,
+    0.6835,
+    0.6597
+   ],
+   "macro_f1_mean": 0.6711,
+   "macro_f1_std": 0.0132,
+   "accuracy_mean": 0.6788,
+   "accuracy_std": 0.0139,
+   "by_language_mean": {
+    "en": 0.6015,
+    "hi": 0.7043
+   },
+   "by_language_std": {
+    "en": 0.019,
+    "hi": 0.0114
+   },
+   "per_class_f1_mean": {
+    "Favour": 0.6803,
+    "Against": 0.6358,
+    "None": 0.6972
+   },
+   "minutes_total": 0.6
+  },
+  "M3": {
+   "name": "Frozen IndicBERT v2 + SMOTE + LogReg",
+   "folds": [
+    0.66,
+    0.6307,
+    0.6441,
+    0.644,
+    0.6436
+   ],
+   "macro_f1_mean": 0.6445,
+   "macro_f1_std": 0.0093,
+   "accuracy_mean": 0.6604,
+   "accuracy_std": 0.0082,
+   "by_language_mean": {
+    "en": 0.5967,
+    "hi": 0.6681
+   },
+   "by_language_std": {
+    "en": 0.0101,
+    "hi": 0.0118
+   },
+   "per_class_f1_mean": {
+    "Favour": 0.6792,
+    "Against": 0.5638,
+    "None": 0.6905
+   },
+   "minutes_total": 0.2
+  },
+  "M4": {
+   "name": "Fine-tuned IndicBERT v2 (Round 2 head)",
+   "folds": [
+    0.7738,
+    0.758,
+    0.7371,
+    0.7783,
+    0.737
+   ],
+   "macro_f1_mean": 0.7568,
+   "macro_f1_std": 0.0175,
+   "accuracy_mean": 0.7626,
+   "accuracy_std": 0.0165,
+   "by_language_mean": {
+    "en": 0.7109,
+    "hi": 0.7805
+   },
+   "by_language_std": {
+    "en": 0.0219,
+    "hi": 0.016
+   },
+   "per_class_f1_mean": {
+    "Favour": 0.7733,
+    "Against": 0.7318,
+    "None": 0.7655
+   },
+   "minutes_total": 23.4
+  },
+  "M5": {
+   "name": "SASN: sarcasm-aware stance network (proposed)",
+   "folds": [
+    0.7595,
+    0.7457,
+    0.744,
+    0.768,
+    0.7165
+   ],
+   "macro_f1_mean": 0.7467,
+   "macro_f1_std": 0.0175,
+   "accuracy_mean": 0.7512,
+   "accuracy_std": 0.0177,
+   "by_language_mean": {
+    "en": 0.6949,
+    "hi": 0.7734
+   },
+   "by_language_std": {
+    "en": 0.0326,
+    "hi": 0.0148
+   },
+   "per_class_f1_mean": {
+    "Favour": 0.7582,
+    "Against": 0.7264,
+    "None": 0.7557
+   },
+   "minutes_total": 18.2
+  }
+ },
+ "cv_pool": {
+  "config": "C",
+  "n": 5274,
+  "folds": [
+   1055,
+   1055,
+   1056,
+   1056,
+   1052
+  ],
+  "families": {
+   "EN": 2059,
+   "HI-TR": 2059,
+   "HI-SYN": 1156
+  }
+ },
+ "chosen_model": "M4",
+ "choice_rule": "highest mean 5-fold CV macro-F1 on the training pool (no test set used)",
+ "final_tag": "M4_C",
+ "final_test": {
+  "en_test": {
+   "n": 349,
+   "macro_f1": 0.7436,
+   "ci95": [
+    0.6831,
+    0.799
+   ],
+   "accuracy": 0.7822,
+   "per_class": {
+    "Favour": {
+     "precision": 0.8619,
+     "recall": 0.8041,
+     "f1": 0.832,
+     "support": 194
+    },
+    "Against": {
+     "precision": 0.7857,
+     "recall": 0.5641,
+     "f1": 0.6567,
+     "support": 39
+    },
+    "None": {
+     "precision": 0.6786,
+     "recall": 0.819,
+     "f1": 0.7422,
+     "support": 116
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.2382,
+   "confusion": [
+    [
+     156,
+     1,
+     37
+    ],
+    [
+     9,
+     22,
+     8
+    ],
+    [
+     16,
+     5,
+     95
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 181,
+    "Against": 28,
+    "None": 140
+   }
+  },
+  "hi_translated": {
+   "n": 349,
+   "macro_f1": 0.6871,
+   "ci95": [
+    0.621,
+    0.7447
+   ],
+   "accuracy": 0.7479,
+   "per_class": {
+    "Favour": {
+     "precision": 0.8596,
+     "recall": 0.7577,
+     "f1": 0.8055,
+     "support": 194
+    },
+    "Against": {
+     "precision": 0.5758,
+     "recall": 0.4872,
+     "f1": 0.5278,
+     "support": 39
+    },
+    "None": {
+     "precision": 0.6552,
+     "recall": 0.819,
+     "f1": 0.728,
+     "support": 116
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.2382,
+   "confusion": [
+    [
+     147,
+     7,
+     40
+    ],
+    [
+     10,
+     19,
+     10
+    ],
+    [
+     14,
+     7,
+     95
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 171,
+    "Against": 33,
+    "None": 145
+   }
+  },
+  "hi_synthetic": {
+   "n": 300,
+   "macro_f1": 0.8504,
+   "ci95": [
+    0.8082,
+    0.8895
+   ],
+   "accuracy": 0.85,
+   "per_class": {
+    "Favour": {
+     "precision": 0.8636,
+     "recall": 0.812,
+     "f1": 0.837,
+     "support": 117
+    },
+    "Against": {
+     "precision": 0.8152,
+     "recall": 0.8427,
+     "f1": 0.8287,
+     "support": 89
+    },
+    "None": {
+     "precision": 0.8673,
+     "recall": 0.9043,
+     "f1": 0.8854,
+     "support": 94
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.1871,
+   "confusion": [
+    [
+     95,
+     15,
+     7
+    ],
+    [
+     8,
+     75,
+     6
+    ],
+    [
+     7,
+     2,
+     85
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 110,
+    "Against": 92,
+    "None": 98
+   },
+   "accuracy_by_phenomenon": {
+    "codemix": {
+     "accuracy": 0.7778,
+     "n": 45
+    },
+    "emoji": {
+     "accuracy": 0.8846,
+     "n": 26
+    },
+    "implicit": {
+     "accuracy": 0.84,
+     "n": 25
+    },
+    "negation": {
+     "accuracy": 0.88,
+     "n": 25
+    },
+    "neutral_fact": {
+     "accuracy": 1.0,
+     "n": 12
+    },
+    "offtopic": {
+     "accuracy": 1.0,
+     "n": 14
+    },
+    "plain": {
+     "accuracy": 0.8571,
+     "n": 77
+    },
+    "question": {
+     "accuracy": 0.9091,
+     "n": 11
+    },
+    "roman": {
+     "accuracy": 0.8043,
+     "n": 46
+    },
+    "sarcasm": {
+     "accuracy": 0.7895,
+     "n": 19
+    }
+   }
+  },
+  "hi_pilot": {
+   "n": 75,
+   "macro_f1": 0.8639,
+   "ci95": [
+    0.7727,
+    0.9401
+   ],
+   "accuracy": 0.8667,
+   "per_class": {
+    "Favour": {
+     "precision": 0.875,
+     "recall": 0.84,
+     "f1": 0.8571,
+     "support": 25
+    },
+    "Against": {
+     "precision": 0.8636,
+     "recall": 0.76,
+     "f1": 0.8085,
+     "support": 25
+    },
+    "None": {
+     "precision": 0.8621,
+     "recall": 1.0,
+     "f1": 0.9259,
+     "support": 25
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.1667,
+   "confusion": [
+    [
+     21,
+     3,
+     1
+    ],
+    [
+     3,
+     19,
+     3
+    ],
+    [
+     0,
+     0,
+     25
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 24,
+    "Against": 22,
+    "None": 29
+   },
+   "accuracy_by_phenomenon": {
+    "codemix": {
+     "accuracy": 1.0,
+     "n": 11
+    },
+    "emoji": {
+     "accuracy": 0.6667,
+     "n": 6
+    },
+    "implicit": {
+     "accuracy": 0.8571,
+     "n": 7
+    },
+    "negation": {
+     "accuracy": 1.0,
+     "n": 6
+    },
+    "offtopic": {
+     "accuracy": 1.0,
+     "n": 8
+    },
+    "plain": {
+     "accuracy": 1.0,
+     "n": 14
+    },
+    "question": {
+     "accuracy": 1.0,
+     "n": 8
+    },
+    "roman": {
+     "accuracy": 0.5455,
+     "n": 11
+    },
+    "sarcasm": {
+     "accuracy": 0.5,
+     "n": 4
+    }
+   }
+  },
+  "bn_translated": {
+   "n": 349,
+   "macro_f1": 0.673,
+   "ci95": [
+    0.6096,
+    0.7321
+   ],
+   "accuracy": 0.7163,
+   "per_class": {
+    "Favour": {
+     "precision": 0.7967,
+     "recall": 0.7474,
+     "f1": 0.7713,
+     "support": 194
+    },
+    "Against": {
+     "precision": 0.7037,
+     "recall": 0.4872,
+     "f1": 0.5758,
+     "support": 39
+    },
+    "None": {
+     "precision": 0.6143,
+     "recall": 0.7414,
+     "f1": 0.6719,
+     "support": 116
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.2382,
+   "confusion": [
+    [
+     145,
+     2,
+     47
+    ],
+    [
+     13,
+     19,
+     7
+    ],
+    [
+     24,
+     6,
+     86
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 182,
+    "Against": 27,
+    "None": 140
+   }
+  },
+  "bn_synthetic": {
+   "n": 300,
+   "macro_f1": 0.7659,
+   "ci95": [
+    0.7165,
+    0.8139
+   ],
+   "accuracy": 0.7667,
+   "per_class": {
+    "Favour": {
+     "precision": 0.7071,
+     "recall": 0.7527,
+     "f1": 0.7292,
+     "support": 93
+    },
+    "Against": {
+     "precision": 0.8211,
+     "recall": 0.7222,
+     "f1": 0.7685,
+     "support": 108
+    },
+    "None": {
+     "precision": 0.7736,
+     "recall": 0.8283,
+     "f1": 0.8,
+     "support": 99
+    }
+   },
+   "majority_class": "Against",
+   "floor_macro_f1": 0.1765,
+   "confusion": [
+    [
+     70,
+     13,
+     10
+    ],
+    [
+     16,
+     78,
+     14
+    ],
+    [
+     13,
+     4,
+     82
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 99,
+    "Against": 95,
+    "None": 106
+   },
+   "accuracy_by_phenomenon": {
+    "codemix": {
+     "accuracy": 0.7857,
+     "n": 42
+    },
+    "emoji": {
+     "accuracy": 0.8077,
+     "n": 26
+    },
+    "implicit": {
+     "accuracy": 0.72,
+     "n": 25
+    },
+    "negation": {
+     "accuracy": 0.6,
+     "n": 25
+    },
+    "neutral_fact": {
+     "accuracy": 0.8462,
+     "n": 13
+    },
+    "offtopic": {
+     "accuracy": 0.9333,
+     "n": 15
+    },
+    "plain": {
+     "accuracy": 0.7922,
+     "n": 77
+    },
+    "question": {
+     "accuracy": 0.8182,
+     "n": 11
+    },
+    "roman": {
+     "accuracy": 0.7021,
+     "n": 47
+    },
+    "sarcasm": {
+     "accuracy": 0.7895,
+     "n": 19
+    }
+   }
+  },
+  "bn_pilot": {
+   "n": 75,
+   "macro_f1": 0.7267,
+   "ci95": [
+    0.6125,
+    0.8206
+   ],
+   "accuracy": 0.7333,
+   "per_class": {
+    "Favour": {
+     "precision": 0.8889,
+     "recall": 0.64,
+     "f1": 0.7442,
+     "support": 25
+    },
+    "Against": {
+     "precision": 0.8235,
+     "recall": 0.56,
+     "f1": 0.6667,
+     "support": 25
+    },
+    "None": {
+     "precision": 0.625,
+     "recall": 1.0,
+     "f1": 0.7692,
+     "support": 25
+    }
+   },
+   "majority_class": "Favour",
+   "floor_macro_f1": 0.1667,
+   "confusion": [
+    [
+     16,
+     3,
+     6
+    ],
+    [
+     2,
+     14,
+     9
+    ],
+    [
+     0,
+     0,
+     25
+    ]
+   ],
+   "predicted_counts": {
+    "Favour": 18,
+    "Against": 17,
+    "None": 40
+   },
+   "accuracy_by_phenomenon": {
+    "codemix": {
+     "accuracy": 0.9091,
+     "n": 11
+    },
+    "emoji": {
+     "accuracy": 0.6667,
+     "n": 6
+    },
+    "implicit": {
+     "accuracy": 0.4286,
+     "n": 7
+    },
+    "negation": {
+     "accuracy": 0.8333,
+     "n": 6
+    },
+    "offtopic": {
+     "accuracy": 1.0,
+     "n": 8
+    },
+    "plain": {
+     "accuracy": 0.8571,
+     "n": 14
+    },
+    "question": {
+     "accuracy": 0.875,
+     "n": 8
+    },
+    "roman": {
+     "accuracy": 0.3636,
+     "n": 11
+    },
+    "sarcasm": {
+     "accuracy": 0.5,
+     "n": 4
+    }
+   }
+  }
+ },
+ "transfer": {
+  "A": {
+   "en_test": 0.7356,
+   "hi_translated": 0.6883,
+   "hi_synthetic": 0.6357,
+   "hi_pilot": 0.8105,
+   "bn_translated": 0.6855,
+   "bn_synthetic": 0.6549,
+   "bn_pilot": 0.7837
+  },
+  "B": {
+   "en_test": 0.7607,
+   "hi_translated": 0.7492,
+   "hi_synthetic": 0.653,
+   "hi_pilot": 0.7683,
+   "bn_translated": 0.6937,
+   "bn_synthetic": 0.6788,
+   "bn_pilot": 0.7515
+  },
+  "C": {
+   "en_test": 0.7292,
+   "hi_translated": 0.7001,
+   "hi_synthetic": 0.834,
+   "hi_pilot": 0.8495,
+   "bn_translated": 0.6489,
+   "bn_synthetic": 0.8064,
+   "bn_pilot": 0.8097
+  }
+ },
+ "transfer_ci": {
+  "A": {
+   "en_test": [
+    0.6763,
+    0.7877
+   ],
+   "hi_translated": [
+    0.6278,
+    0.7444
+   ],
+   "hi_synthetic": [
+    0.5798,
+    0.6897
+   ],
+   "hi_pilot": [
+    0.7181,
+    0.8888
+   ],
+   "bn_translated": [
+    0.622,
+    0.7428
+   ],
+   "bn_synthetic": [
+    0.5993,
+    0.7069
+   ],
+   "bn_pilot": [
+    0.6844,
+    0.8663
+   ]
+  },
+  "B": {
+   "en_test": [
+    0.7023,
+    0.8124
+   ],
+   "hi_translated": [
+    0.6968,
+    0.8021
+   ],
+   "hi_synthetic": [
+    0.5984,
+    0.7077
+   ],
+   "hi_pilot": [
+    0.6612,
+    0.8595
+   ],
+   "bn_translated": [
+    0.6374,
+    0.7476
+   ],
+   "bn_synthetic": [
+    0.6252,
+    0.7333
+   ],
+   "bn_pilot": [
+    0.6524,
+    0.8353
+   ]
+  },
+  "C": {
+   "en_test": [
+    0.667,
+    0.7828
+   ],
+   "hi_translated": [
+    0.6394,
+    0.7592
+   ],
+   "hi_synthetic": [
+    0.7901,
+    0.8726
+   ],
+   "hi_pilot": [
+    0.7525,
+    0.9275
+   ],
+   "bn_translated": [
+    0.5808,
+    0.7043
+   ],
+   "bn_synthetic": [
+    0.7584,
+    0.8484
+   ],
+   "bn_pilot": [
+    0.7091,
+    0.8939
+   ]
+  },
+  "D": {}
+ },
+ "ablation_sarcasm": {
+  "M4": {
+   "hi_synthetic": {
+    "n": 19,
+    "accuracy": 0.7895,
+    "macro_f1": 0.4963,
+    "macro_f1_ci95": [
+     0.3125,
+     0.6277
+    ]
+   },
+   "bn_synthetic": {
+    "n": 19,
+    "accuracy": 0.7895,
+    "macro_f1": 0.7667,
+    "macro_f1_ci95": [
+     0.4405,
+     0.9506
+    ]
+   }
+  },
+  "M5": {
+   "hi_synthetic": {
+    "n": 19,
+    "accuracy": 0.7368,
+    "macro_f1": 0.4444,
+    "macro_f1_ci95": [
+     0.2857,
+     0.5877
+    ]
+   },
+   "bn_synthetic": {
+    "n": 19,
+    "accuracy": 0.7368,
+    "macro_f1": 0.6667,
+    "macro_f1_ci95": [
+     0.3733,
+     0.8887
+    ]
+   }
+  }
+ },
+ "m4_test": {
+  "en_test": 0.7436,
+  "hi_translated": 0.6871,
+  "hi_synthetic": 0.8504,
+  "hi_pilot": 0.8639,
+  "bn_translated": 0.673,
+  "bn_synthetic": 0.7659,
+  "bn_pilot": 0.7267
+ }
+}

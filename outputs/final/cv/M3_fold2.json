@@ -1,0 +1,34 @@
+{
+ "kind": "M3",
+ "fold": 2,
+ "config": "C",
+ "n": 1056,
+ "macro_f1": 0.6441,
+ "accuracy": 0.6591,
+ "macro_f1_by_language": {
+  "en": 0.5804,
+  "hi": 0.6754
+ },
+ "per_class": {
+  "Favour": {
+   "precision": 0.6667,
+   "recall": 0.6933,
+   "f1": 0.6797,
+   "support": 401
+  },
+  "Against": {
+   "precision": 0.5124,
+   "recall": 0.6294,
+   "f1": 0.5649,
+   "support": 197
+  },
+  "None": {
+   "precision": 0.7406,
+   "recall": 0.6419,
+   "f1": 0.6877,
+   "support": 458
+  }
+ },
+ "minutes": 0.03,
+ "epochs_log": null
+}

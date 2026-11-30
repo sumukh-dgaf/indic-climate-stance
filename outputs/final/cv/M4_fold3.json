@@ -1,0 +1,60 @@
+{
+ "kind": "M4",
+ "fold": 3,
+ "config": "C",
+ "n": 1056,
+ "macro_f1": 0.7783,
+ "accuracy": 0.7803,
+ "macro_f1_by_language": {
+  "en": 0.7385,
+  "hi": 0.7984
+ },
+ "per_class": {
+  "Favour": {
+   "precision": 0.7366,
+   "recall": 0.839,
+   "f1": 0.7845,
+   "support": 410
+  },
+  "Against": {
+   "precision": 0.8212,
+   "recall": 0.7241,
+   "f1": 0.7696,
+   "support": 203
+  },
+  "None": {
+   "precision": 0.8122,
+   "recall": 0.7517,
+   "f1": 0.7808,
+   "support": 443
+  }
+ },
+ "minutes": 5.37,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.6667,
+   "minutes": 0.98
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.6926,
+   "minutes": 2.0
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7029,
+   "minutes": 3.03
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.7068,
+   "minutes": 4.05
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.6993,
+   "minutes": 5.09
+  }
+ ]
+}

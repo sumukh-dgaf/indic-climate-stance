@@ -1,0 +1,33 @@
+{
+ "kind": "M5",
+ "config": "C",
+ "n_train": 5274,
+ "minutes": 4.73,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.7259,
+   "minutes": 0.86
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.7477,
+   "minutes": 1.73
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7543,
+   "minutes": 2.6
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.7482,
+   "minutes": 3.48
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.7562,
+   "minutes": 4.34
+  }
+ ]
+}
