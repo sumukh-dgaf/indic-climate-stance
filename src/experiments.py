@@ -339,6 +339,20 @@ def run_nested(tag, inner_k=K):
 
 
 # ---------------- 2. full-pool training: transfer study + final candidates
+def backfill(tag, sets):
+    """Predict test sets that appeared after a run (e.g. hi_youtube) with its saved model; runs without a saved model
+    stay without them (they are shown as '-', never retrained silently)."""
+    if not os.path.isdir(f"{MODELS_DIR}{tag}"):
+        print(f"== {tag}: no saved model, {list(sets)} not predicted")
+        return
+    import torch
+    from predict_file import load_final
+    predict = load_final(f"{MODELS_DIR}{tag}", device="cuda" if torch.cuda.is_available() else "cpu")
+    for name, df in sets.items():
+        write_preds(df, predict(df.comment)[0], f"{PRED}{tag}_{name}.csv")
+    print(f"== {tag}: predicted {list(sets)} with the saved model (no retraining)")
+
+
 def run_full(jobs=None):
     report_youtube()
     best = best_config()
@@ -348,8 +362,12 @@ def run_full(jobs=None):
     for model_tag, cfg in jobs:  # model_tag: M1..M5 or a variant such as M5-xlmrL
         kind, encoder, settings = spec(model_tag)
         tag = f"{model_tag}_{cfg}"
-        if all(os.path.exists(f"{PRED}{tag}_{n}.csv") for n in tests):
+        missing = [n for n in tests if not os.path.exists(f"{PRED}{tag}_{n}.csv")]
+        if not missing:
             print(f"== {tag}: done, skipped")
+            continue
+        if os.path.exists(f"{PRED}{tag}_run.json"):  # trained before a test set existed: predict it, never retrain
+            backfill(tag, {n: tests[n] for n in missing})
             continue
         t0 = time.time()
         pool = training_pool(cfg)
@@ -430,13 +448,16 @@ def report():
     res["transfer"] = {c: {n: v["macro_f1"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer_ci"] = {c: {n: v["ci95"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer"] = {c: v for c, v in res["transfer"].items() if v}
-    res["ablation_sarcasm"] = {m: {n: sarcasm_subset(f"{m}_{best}", n) for n in ("hi_synthetic", "bn_synthetic")}
+    res["transfer_cols"] = [n for n in tests if any(n in v for v in res["transfer"].values())]  # test-set order
+    sarc_sets = [n for n in ("hi_synthetic", "bn_synthetic", "hi_youtube") if n in tests]  # hi_youtube: real sarcasm
+    res["ablation_sarcasm"] = {m: {n: sarcasm_subset(f"{m}_{best}", n) for n in sarc_sets}
                                for m in dict.fromkeys(["M4", "M5", winner]) if m}
     res["m4_test"] = {n: v["macro_f1"] for n, v in test_results(f"M4_{best}", tests).items()}
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(OUT + "results.json", "w"), indent=1)
     figures(res)
     write_md(res)
+    update_readme(res)
     if winner:
         model_card(res)
     print(f"wrote {OUT}results.md/.json and figures; chosen model {winner}")
@@ -466,13 +487,14 @@ def figures(res):
         plt.close(fig)
     tr = res["transfer"]
     if tr:
-        cols = [n for n in next(iter(tr.values()))]
+        cols = res["transfer_cols"]
         m = np.array([[tr[c].get(n, np.nan) for n in cols] for c in tr])
         fig, ax = plt.subplots(figsize=(1.3 * len(cols) + 2, 0.7 * len(tr) + 1.6))
         ax.imshow(m, cmap="Blues", vmin=0, vmax=1)
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
-                ax.text(j, i, f"{m[i, j]:.2f}", ha="center", va="center", color="white" if m[i, j] > 0.6 else "black")
+                ax.text(j, i, "-" if np.isnan(m[i, j]) else f"{m[i, j]:.2f}", ha="center", va="center",
+                        color="white" if m[i, j] > 0.6 else "black")  # "-": that run predates the test set
         ax.set_xticks(range(len(cols)), cols, rotation=30, ha="right", fontsize=8)
         ax.set_yticks(range(len(tr)), [f"{c}: {'+'.join(POOL_CONFIGS[c])}" for c in tr], fontsize=8)
         ax.set_title("SASN macro-F1: training configuration x test set (bn_* = zero-shot)", loc="left", fontsize=10)
@@ -503,8 +525,8 @@ def figures(res):
         fig, ax = plt.subplots(figsize=(5.5, 3.6))
         w = 0.8 / len(ab)
         for j, m in enumerate(ab):
-            ax.bar(np.arange(2) + (j - (len(ab) - 1) / 2) * w, [ab[m][n]["accuracy"] for n in ab[m]], w, label=m)
-        ax.set_xticks(range(2), [f"{n} sarcasm (n={ab['M5'][n]['n']})" for n in ab["M5"]], fontsize=8)
+            ax.bar(np.arange(len(ab["M5"])) + (j - (len(ab) - 1) / 2) * w, [ab[m][n]["accuracy"] for n in ab[m]], w, label=m)
+        ax.set_xticks(range(len(ab["M5"])), [f"{n} sarcasm (n={ab['M5'][n]['n']})" for n in ab["M5"]], fontsize=8)
         ax.set_ylabel("accuracy")
         ax.set_ylim(0, 1)
         ax.legend(frameon=False, fontsize=8)
@@ -532,11 +554,12 @@ def write_md(res):
     L += ["", f"Choice policy: {res.get('choice_policy', '')}", "",
           f"**Chosen model: {res['chosen_model']}**. Rule that decided: {res['choice_rule']}.", "", "![cv](fig_cv.png)", ""]
     if res["transfer"]:
-        cols = list(next(iter(res["transfer"].values())))
+        cols = res["transfer_cols"]
         L += ["## Cross-lingual transfer (SASN, trained once per configuration; bn_* are zero-shot)", "",
               "| Config | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
         for c, v in res["transfer"].items():
-            L.append(f"| {c} ({'+'.join(POOL_CONFIGS[c])}) | " + " | ".join(f"{v[n]:.3f}" for n in cols) + " |")
+            L.append(f"| {c} ({'+'.join(POOL_CONFIGS[c])}) | " + " | ".join(f"{v[n]:.3f}" if n in v else "-" for n in cols) + " |")
+        L += ["", "'-': that run was trained before the test set existed and its model was not kept, so it was not predicted."]
         L += ["", "![transfer](fig_transfer.png)", ""]
     if res.get("final_test"):
         L += [f"## Final model {res['final_tag']} on the fixed test sets (95% bootstrap CI, 1,000 resamples)", "",
@@ -545,7 +568,7 @@ def write_md(res):
             L.append(f"| {n} | {v['n']} | {v['macro_f1']:.3f} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}] | {v['accuracy']:.3f} | {v['floor_macro_f1']:.3f} |")
         L += ["", "![confusion](fig_confusion_final.png)", ""]
     ab = res["ablation_sarcasm"]
-    L += ["## Sarcasm ablation: M5 (SASN) vs M4 on the sarcastic rows of the synthetic tests", "",
+    L += ["## Sarcasm ablation: M5 (SASN) vs M4 on the sarcastic rows of the synthetic tests and the YouTube test", "",
           "| Model | Test subset | n | accuracy | macro-F1 [95% CI] |", "|---|---|---|---|---|"]
     for m in ab:
         for n, v in ab[m].items():
@@ -554,6 +577,25 @@ def write_md(res):
                          f"[{v['macro_f1_ci95'][0]:.2f}-{v['macro_f1_ci95'][1]:.2f}] |")
     L += ["", "The sarcastic subsets are small; overlapping intervals mean no established difference.", ""]
     open(OUT + "results.md", "w", encoding="utf-8").write("\n".join(L))
+
+
+def update_readme(res, path="README.md"):
+    """Rewrite the generated results between the FINAL markers of the README (no-op if the markers are absent)."""
+    if not os.path.exists(path) or "<!-- FINAL:START -->" not in open(path, encoding="utf-8").read():
+        return
+    cv = res["cv"]
+    L = ["5-fold group cross-validation on training pool C (English + Hindi only), macro-F1 mean +/- std:", "",
+         "| Model | macro-F1 | accuracy |", "|---|---|---|"]
+    L += [f"| {k}: {v['name']} | {v['macro_f1_mean']:.3f} +/- {v['macro_f1_std']:.3f} | {v['accuracy_mean']:.3f} |"
+          for k, v in cv.items()]
+    L += ["", f"Chosen: **{res['chosen_model']}** ({res['choice_rule']}). Final model **{res.get('final_tag')}**, evaluated "
+          "once on every fixed test set (macro-F1 [95% bootstrap CI]; bn_* = zero-shot Bengali):", "",
+          "| Test set | n | macro-F1 [95% CI] | accuracy |", "|---|---|---|---|"]
+    L += [f"| {n} | {v['n']} | {v['macro_f1']:.3f} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}] | {v['accuracy']:.3f} |"
+          for n, v in res.get("final_test", {}).items()]
+    text = open(path, encoding="utf-8").read()
+    a, b = text.index("<!-- FINAL:START -->"), text.index("<!-- FINAL:END -->")
+    open(path, "w", encoding="utf-8").write(text[:a] + "<!-- FINAL:START -->\n" + "\n".join(L) + "\n" + text[b:])
 
 
 def model_card(res):
@@ -666,8 +708,8 @@ if __name__ == "__main__":
         cmd = sys.argv[1]
         if cmd in ("cv", "all"):
             run_cv()
-        if cmd in ("full", "all"):
-            run_full()
+        if cmd in ("full", "all"):  # python src/experiments.py full [<tag> <config>], e.g. full M5-xlmrL D (one job)
+            run_full([(sys.argv[2], sys.argv[3])] if cmd == "full" and len(sys.argv) == 4 else None)
         if cmd in ("report", "all"):
             report()
         if cmd == "cv3b":  # python src/experiments.py cv3b M5-muril M5-mdeberta ...

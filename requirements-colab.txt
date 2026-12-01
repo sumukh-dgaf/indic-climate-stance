@@ -4,3 +4,4 @@ transformers==5.20.2
 tokenizers==0.23.3
 sentencepiece==0.2.3
 safetensors==0.8.0
+demoji==2.0.0

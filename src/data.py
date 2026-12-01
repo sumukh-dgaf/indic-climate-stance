@@ -233,7 +233,8 @@ def load_youtube():
         return None, None
     from sklearn.model_selection import StratifiedGroupKFold
     yt = pd.read_csv(YOUTUBE, dtype=str, keep_default_na=False)
-    yt = pd.DataFrame({"id": yt.id, "comment": yt.text, "stance": yt.stance, "language": "hi", "phenomenon": "",
+    yt = pd.DataFrame({"id": yt.id, "comment": yt.text, "stance": yt.stance, "language": "hi",
+                       "phenomenon": yt.sarcastic.map({"yes": "sarcasm", "no": ""}),  # real sarcasm, for the sarcasm analysis
                        "source": "YouTube comment (human-labelled, single annotator)", "group_id": yt.video_id,
                        "sarcasm": yt.sarcastic.map({"yes": "1", "no": "0"}), "family": "HI-YT"})
     tr, te = next(StratifiedGroupKFold(5, shuffle=True, random_state=42).split(yt, yt.stance, yt.group_id))

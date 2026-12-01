@@ -1,0 +1,27 @@
+{
+ "model_dir": "models/final",
+ "rows_timed": 1000,
+ "cpu_threads": 24,
+ "model_pt_mb": 2244.0,
+ "fp32_load_s": 12.1,
+ "fp32_seconds_1000_rows_24_threads": 166.8,
+ "fp32_seconds_1000_rows_2_threads": 623.2,
+ "fp32_macro_f1": {
+  "hindi_tests": 0.8242,
+  "bengali_tests": 0.7756
+ },
+ "int8_load_s": 22.6,
+ "int8_seconds_1000_rows_24_threads": 95.5,
+ "int8_seconds_1000_rows_2_threads": 305.3,
+ "int8_macro_f1": {
+  "hindi_tests": 0.7015,
+  "bengali_tests": 0.6587
+ },
+ "int8_state_dict_mb": 1331.8,
+ "int8_drop": {
+  "hindi_tests": 0.1227,
+  "bengali_tests": 0.1169
+ },
+ "use_int8": false,
+ "rule": "keep int8 only if macro-F1 drops <= 0.005 on both the Hindi and the Bengali tests"
+}

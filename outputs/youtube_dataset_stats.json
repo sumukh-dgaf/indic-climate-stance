@@ -1,0 +1,87 @@
+{
+ "labels": "human, single annotator (Sumukh Gupta); guide docs/LABELLING_GUIDE_YOUTUBE.md",
+ "total": 500,
+ "target": 500,
+ "per_class": {
+  "Favour": 213,
+  "Against": 40,
+  "None": 247
+ },
+ "sarcasm_rate": 0.252,
+ "script_split": {
+  "romanised": 242,
+  "devanagari": 233,
+  "mixed": 25
+ },
+ "emoji_rate": 0.408,
+ "comments_per_video": {
+  "videos": 40,
+  "min": 1,
+  "median": 12.5,
+  "max": 20,
+  "by_video": {
+   "y_T0L3ph2sU": 20,
+   "hXrQdy0DJhQ": 20,
+   "5aZP85yxhMQ": 20,
+   "3Ygy-3roeuU": 20,
+   "pjmAnQ7xUkk": 20,
+   "_UbkDqt_RY4": 20,
+   "HzOY11hNLec": 20,
+   "XXPsWK-FHLI": 20,
+   "NC2mTp2Kdac": 19,
+   "VxK8ETqGNfU": 19,
+   "qRuSXjKtsO8": 18,
+   "icQ7htDQdws": 17,
+   "Gv4tkDTeV3o": 16,
+   "dWH6wPrW5yc": 16,
+   "zqvLv6AiQi8": 15,
+   "KmEYZQM7fB8": 15,
+   "0Zs6SfN08o0": 14,
+   "dsJthbWVkLQ": 14,
+   "seFtsr6znts": 13,
+   "lfDF1i3Kioo": 13,
+   "F_vO_f10OgY": 12,
+   "UQr0wGqvfe4": 11,
+   "syQCKbjZlyo": 11,
+   "4xiE90yragE": 11,
+   "_lZVwDgaG7o": 10,
+   "5Y2q_OIKmD4": 10,
+   "4Ck3cDBWpv8": 9,
+   "1V-vezohFeg": 9,
+   "2E19CbiT8mg": 9,
+   "HgBQ9LUqz_A": 8,
+   "CaKNt_3NWO8": 8,
+   "-EHJ6aeITl0": 8,
+   "uTwrLX-yEKk": 7,
+   "7LmXI7YlsVQ": 6,
+   "GROoz8Ht8JM": 6,
+   "Znua7tNAbik": 6,
+   "Fzs5fEbT4ic": 4,
+   "S0u5Lg7rvhk": 3,
+   "nPa-7EMezuo": 2,
+   "_XugW-yg2XI": 1
+  }
+ },
+ "label_rows_labelled": 500,
+ "label_rows_unlabelled": 0,
+ "reserve_rows_labelled": 0,
+ "discard": {
+  "label": 0,
+  "reserve": 0,
+  "total": 0
+ },
+ "self_consistency": {
+  "pairs_labelled": 25,
+  "of_repeats": 25,
+  "stance_agreement": 0.8,
+  "stance_kappa": 0.6745,
+  "sarcastic_agreement": 0.76
+ },
+ "sample_design": {
+  "main": 500,
+  "reserve": 50,
+  "hidden_repeats": 25,
+  "max_per_video": 20,
+  "seed": 42
+ }
+}

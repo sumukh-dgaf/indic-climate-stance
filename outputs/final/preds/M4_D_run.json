@@ -1,0 +1,36 @@
+{
+ "tag": "M4",
+ "kind": "M4",
+ "encoder": "indicbert",
+ "settings": {},
+ "config": "D",
+ "n_train": 5660,
+ "minutes": 4.39,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.6836,
+   "minutes": 0.82
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.6856,
+   "minutes": 1.65
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7169,
+   "minutes": 2.48
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.7153,
+   "minutes": 3.32
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.7144,
+   "minutes": 4.18
+  }
+ ]
+}

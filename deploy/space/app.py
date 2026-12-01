@@ -32,9 +32,16 @@ def model_dir():
     return snapshot_download(MODEL_REPO)
 
 
+def device():
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 t0 = time.time()
-PREDICT = load_final(model_dir(), int8=os.environ.get("INT8") == "1")
-print(f"model loaded in {time.time() - t0:.1f} s")
+DEVICE = device()
+PREDICT = load_final(model_dir(), int8=os.environ.get("INT8") == "1" and DEVICE == "cpu", device=DEVICE)
+print(f"model loaded on {DEVICE} in {time.time() - t0:.1f} s")
+SHARE_URL = os.environ.get("SPACE_HOST", "")  # set by deploy/run_local.py after launch
 SCRIPTS = {"hi": "Hindi (Devanagari)", "bn": "Bengali", "latin": "Latin (English or Romanised)", "mixed": "mixed",
            "other": "no letters"}
 
@@ -83,8 +90,10 @@ with gr.Blocks(title="Climate stance (Hindi/Bengali)") as demo:
         out = gr.File(label="output_25.csv")
         gr.Button("Predict all rows").click(predict_csv, inp, out, api_name="predict_csv")
     with gr.Tab("API"):
-        gr.Markdown(API.replace("SPACE_ID", os.environ.get("SPACE_ID", "<user>/<space>"))
-                    .replace("SPACE_HOST", os.environ.get("SPACE_HOST", "<user>-<space>.hf.space")))
+        api_md = gr.Markdown()
+    # filled on every page load, so it shows the public URL that exists only after launch
+    demo.load(lambda: API.replace("SPACE_ID", SHARE_URL or os.environ.get("SPACE_ID", "<public URL>"))
+              .replace("https://SPACE_HOST", SHARE_URL.rstrip("/") or "https://<host>"), None, api_md)
 
 if __name__ == "__main__":
     demo.queue().launch()

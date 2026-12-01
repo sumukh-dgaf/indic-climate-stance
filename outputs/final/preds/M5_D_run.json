@@ -1,0 +1,31 @@
+{
+ "tag": "M5",
+ "kind": "M5",
+ "encoder": "indicbert",
+ "settings": {},
+ "config": "D",
+ "n_train": 5660,
+ "minutes": 3.64,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.6101,
+   "minutes": 0.86
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.7061,
+   "minutes": 1.73
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.6978,
+   "minutes": 2.57
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.6903,
+   "minutes": 3.42
+  }
+ ]
+}

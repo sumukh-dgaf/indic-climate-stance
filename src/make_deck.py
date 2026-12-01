@@ -620,3 +620,103 @@ if os.path.exists(OUT + "round2_results.json"):
     round2_deck()
 else:
     print("outputs/round2_results.json not found: run src/evaluate.py to build the Round 2 deck")
+
+
+# ================================================================== final-system deck (every number from final/results.json)
+def final_deck():
+    global prs, BLANK, FOOTER, TOTAL
+    R = json.load(open(OUT + "final/results.json", encoding="utf-8"))
+    ys = json.load(open(OUT + "youtube_dataset_stats.json")) if os.path.exists(OUT + "youtube_dataset_stats.json") else None
+    bench = json.load(open(OUT + "final/cpu_benchmark.json")) if os.path.exists(OUT + "final/cpu_benchmark.json") else None
+    yc = json.load(open("data/youtube/collection_stats.json"))
+    gen = json.load(open("data/synthetic/generation_stats.json"))
+    cv, ft, win = R["cv"], R["final_test"], R["chosen_model"]
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    BLANK = prs.slide_layouts[6]
+    FOOTER, TOTAL = "Final system", 10
+    WARN.clear()
+    LIGHT = RGBColor(0xC9, 0xD3, 0xE3)
+    f3 = lambda x: f"{x:.3f}"  # noqa: E731
+
+    s = prs.slides.add_slide(BLANK)
+    text(s, 0, 0, 13.333, 7.5, [""], fill=NAVY)
+    text(s, 0.8, 0.7, 11, 0.5, ["CSET346  NATURAL LANGUAGE PROCESSING  |  GROUP 25  |  FINAL"], size=16, color=TEAL, bold=True, pad=0)
+    text(s, 0.8, 1.45, 11.8, 2.2, ["Sarcasm-aware cross-lingual stance detection for Hindi and Bengali"], size=40, color=WHITE,
+         bold=True, pad=0)
+    text(s, 0.8, 3.65, 11.5, 0.9, ["Trained on English + Hindi only; Bengali is zero-shot"], size=22, color=LIGHT, pad=0)
+    text(s, 0.8, 4.75, 4.6, 2.2, ["Sumukh Gupta  |  S24CSEU0570", "Neya Tripathi  |  S24CSEU0609", "Aaditya Goel  |  S24CSEU0614",
+                                  "Kushika Mishra  |  S24CSEU0652", "Eklavya Sharma  |  S24CSEU0798"], size=17, color=WHITE, pad=0)
+    text(s, 5.8, 4.75, 6.8, 2.2, ["B.Tech CSE, Bennett University", "Instructor: Dr. Supriya Chanda",
+                                  "github.com/sumukh-dgaf/indic-climate-stance"], size=17, color=LIGHT, pad=0)
+
+    s = new_slide(2, "1 | Objective and data", "English + Hindi to train, Hindi and Bengali to test",
+                  "No Bengali text is used for training, validation, SMOTE or model selection.")
+    rows = [["Data", "Role", "Provenance"], ["GWStance + SemEval (English)", "train + test", "human-labelled"],
+            ["NLLB-200 translations", "hi: train; bn: test", "machine-translated"],
+            [f"Gemini synthetic ({gen['kept_after_quota']:,})", "hi: train; both: test", "LLM-generated, 600 test rows human-reviewed"],
+            [f"YouTube ({yc['downloaded']:,} scraped, {ys['total'] if ys else 0} labelled)", "hi: train + held-out videos",
+             "real comments, one annotator"], ["Team pilot (150)", "test", "team-authored"]]
+    table(s, 0.55, 1.6, 12.2, [4.4, 3.4, 4.4], rows, size=16)
+
+    s = new_slide(3, "2 | Annotation", "How labels were made and checked", "")
+    items = ["Favour = serious concern; Against = denies, dismisses or mocks it; None = off-topic, question, neutral fact",
+             "Sarcasm is labelled by what the writer means; pollution-only comments are None",
+             f"Gemini synthetic: a second model agreed with the intended label on {100 * gen['judge_agreement_overall']:.1f}%; "
+             "disagreements dropped"]
+    if ys:
+        sc = ys["self_consistency"]
+        items += [f"YouTube: {ys['total']} comments, one annotator; Favour {ys['per_class']['Favour']}, Against "
+                  f"{ys['per_class']['Against']}, None {ys['per_class']['None']}; {100 * ys['sarcasm_rate']:.1f}% sarcastic",
+                  f"Self-consistency on {sc['of_repeats']} hidden repeats: agreement {sc['stance_agreement']:.2f}, "
+                  f"kappa {sc['stance_kappa']:.2f}"]
+    text(s, 0.55, 1.6, 12.2, 5.2, items, size=19, space=12, pad=0)
+
+    s = new_slide(4, "3 | Model", "SASN: sarcasm branch + emoji features on a multilingual encoder", "")
+    image(s, "docs/architecture.png", 1.6, 1.45, h=5.45)
+
+    s = new_slide(5, "4 | Cross-validation", f"5-fold group CV on the training pool: {win} wins",
+              "Model choice by CV only; test sets never used for the choice.")
+    rows = [["Model", "macro-F1", "accuracy", "EN rows", "HI rows"]]
+    rows += [[f"{k}", f"{f3(v['macro_f1_mean'])} +/- {f3(v['macro_f1_std'])}", f3(v["accuracy_mean"]),
+              f3(v["by_language_mean"]["en"]), f3(v["by_language_mean"]["hi"])] for k, v in cv.items()]
+    table(s, 0.55, 1.55, 12.2, [3.0, 3.0, 2.0, 2.0, 2.0], rows, size=15, row_h=0.42)
+    text(s, 0.55, 6.3, 12.2, 0.6, [f"Rule: {R['choice_rule']}"], size=14, color=MUTED, pad=0)
+
+    s = new_slide(6, "5 | Cross-lingual transfer", "What each training configuration buys (bn_* = zero-shot)", "")
+    image(s, OUT + "final/fig_transfer.png", 0.55, 1.6, w=12.2)
+
+    s = new_slide(7, "6 | Final model on the test sets", f"{R['final_tag']}: macro-F1 with 95% bootstrap intervals",
+                  "Evaluated once. hi_youtube is the only real-comment test set; it is small.")
+    rows = [["Test set", "n", "macro-F1 [95% CI]", "accuracy"]]
+    rows += [[n + (" (zero-shot)" if n.startswith("bn_") else ""), str(v["n"]),
+              f"{f3(v['macro_f1'])} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}]", f3(v["accuracy"])] for n, v in ft.items()]
+    table(s, 0.55, 1.55, 12.2, [4.6, 1.4, 4.0, 2.2], rows, size=15, row_h=0.42)
+
+    s = new_slide(8, "7 | Error analysis", "Where the final model fails", "")
+    image(s, OUT + "final/fig_confusion_final.png", 0.55, 1.5, h=5.4)
+
+    s = new_slide(9, "8 | Deployment", "Web app + API from the laptop; weights on the Hugging Face Hub", "")
+    items = ["python deploy/run_local.py: public Gradio link (live while the laptop runs it)",
+             "Tabs: single comment (label, probabilities, sarcasm, script); input.csv -> output_25.csv; API (gradio_client)",
+             "Offline: python src/predict_file.py --input input.csv --out output_25.csv"]
+    if bench:
+        items.append(f"CPU: 1,000 comments in {bench['fp32_seconds_1000_rows_' + str(bench['cpu_threads']) + '_threads']:.0f} s "
+                     f"({bench['cpu_threads']} threads); int8 rejected (macro-F1 drop {bench['int8_drop']['hindi_tests']:.3f} hi)")
+    text(s, 0.55, 1.6, 12.2, 5.2, items, size=19, space=12, pad=0)
+
+    s = new_slide(10, "9 | Limitations", "Proxy test sets, one annotator, one seed", "")
+    text(s, 0.55, 1.6, 12.2, 5.2, ["Indic tests are translated, synthetic, the team pilot and a small real YouTube set",
+                                   "YouTube labels come from one annotator (self-consistency measured, not inter-annotator)",
+                                   "Single training seed; small sarcastic subsets",
+                                   "GWStance has no licence and NLLB-200 is non-commercial: research use only",
+                                   "Claude (Anthropic) was used as a coding assistant"], size=19, space=12, pad=0)
+    assert len(prs.slides) <= 10
+    prs.save(OUT + "Final_Deck.pptx")
+    print(f"saved {OUT}Final_Deck.pptx with {len(prs.slides)} slides; fit warnings: {len(WARN)}")
+    for w in WARN:
+        print("WARNING", w)
+
+
+if os.path.exists(OUT + "final/results.json"):
+    final_deck()

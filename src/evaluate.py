@@ -376,6 +376,8 @@ def update_readme(res, path="README.md"):
     if not verified:
         L += ["", "\\* synthetic test labels not yet human-verified."]
     text = open(path, encoding="utf-8").read()
+    if "<!-- RESULTS:START -->" not in text:  # the final-system README has no Round 2 table (see tag round2-final)
+        return
     a, b = text.index("<!-- RESULTS:START -->"), text.index("<!-- RESULTS:END -->")
     open(path, "w", encoding="utf-8").write(text[:a] + "<!-- RESULTS:START -->\n" + "\n".join(L) + "\n" + text[b:])
 
