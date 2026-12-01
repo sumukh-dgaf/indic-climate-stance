@@ -39,3 +39,6 @@ deploy/space/src/
 
 # local deployment: URL log and end-to-end test output are per session
 deploy/last_url.txt
+
+# Gradio local cache (certificates, flagged data)
+.gradio/
