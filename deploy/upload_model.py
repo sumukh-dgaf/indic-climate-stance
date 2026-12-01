@@ -1,5 +1,5 @@
 """Upload models/final/ to a public Hugging Face MODEL repo (no Space). Run only after `huggingface-cli login`:
-    python deploy/upload_model.py --repo <hf-username>/<repo-name>
+    python deploy/upload_model.py            (repo <your-username>/indic-climate-stance-sasn-xlmr; --repo overrides)
 It creates the repo (public), writes a model card, and uploads config, tokenizer, weights and run_info.json.
 Self-check (no network): python deploy/upload_model.py --check
 """
@@ -31,10 +31,19 @@ def card(model_dir, repo):
     return "\n".join(lines) + "\n"
 
 
+REPO_NAME = "indic-climate-stance-sasn-xlmr"
+FINAL_TAG = "M5-xlmrL_D"  # upload only the final model: SASN on XLM-R large, trained on pool D (Colab)
+
+
 def main(repo, model_dir="models/final"):
-    from huggingface_hub import HfApi
+    from huggingface_hub import HfApi, whoami
     missing = [f for f in FILES if not os.path.exists(os.path.join(model_dir, f))]
     assert not missing, f"missing in {model_dir}: {missing}"
+    tag = json.load(open("outputs/final/results.json")).get("final_tag")
+    assert tag == FINAL_TAG, f"models/final is {tag}, not {FINAL_TAG}: put the Colab model in place and run the report first"
+    repo = repo or REPO_NAME
+    if "/" not in repo:
+        repo = f"{whoami()['name']}/{repo}"  # the account of `huggingface-cli login`; the token itself is never printed
     api = HfApi()
     api.create_repo(repo, repo_type="model", private=False, exist_ok=True)
     open(os.path.join(model_dir, "README.md"), "w", encoding="utf-8").write(card(model_dir, repo))
