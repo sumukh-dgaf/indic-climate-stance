@@ -1,0 +1,69 @@
+{
+ "tag": "M5-xlmrL",
+ "kind": "M5",
+ "encoder": "xlm-roberta-large",
+ "settings": {
+  "lr": 1e-05,
+  "batch": 8,
+  "grad_accum": 4,
+  "grad_ckpt": true,
+  "freeze_word_embeddings": true
+ },
+ "fold": 1,
+ "config": "C",
+ "n": 1055,
+ "macro_f1": 0.7626,
+ "accuracy": 0.7668,
+ "macro_f1_by_language": {
+  "en": 0.7303,
+  "hi": 0.7802
+ },
+ "per_class": {
+  "Favour": {
+   "precision": 0.7931,
+   "recall": 0.7703,
+   "f1": 0.7816,
+   "support": 418
+  },
+  "Against": {
+   "precision": 0.7562,
+   "recall": 0.7273,
+   "f1": 0.7415,
+   "support": 209
+  },
+  "None": {
+   "precision": 0.7478,
+   "recall": 0.7827,
+   "f1": 0.7648,
+   "support": 428
+  }
+ },
+ "minutes": 14.7,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.5814,
+   "minutes": 2.77
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.7326,
+   "minutes": 5.25
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7645,
+   "minutes": 7.51
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.7752,
+   "minutes": 9.77
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.7817,
+   "minutes": 12.02
+  }
+ ]
+}

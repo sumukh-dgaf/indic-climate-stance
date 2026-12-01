@@ -4,15 +4,19 @@ Objective: train English + Hindi only; test Hindi and Bengali (Bengali zero-shot
 
 ## 5-fold group cross-validation (training pool)
 
-| Model | macro-F1 (mean +/- std) | accuracy | macro-F1 EN rows | macro-F1 HI rows | F1 Favour / Against / None |
-|---|---|---|---|---|---|
-| M1 TF-IDF + LogReg (class weights) | 0.671 +/- 0.015 | 0.678 | 0.599 | 0.706 | 0.681 / 0.637 / 0.696 |
-| M2 TF-IDF + SMOTE + LogReg | 0.671 +/- 0.013 | 0.679 | 0.602 | 0.704 | 0.680 / 0.636 / 0.697 |
-| M3 Frozen IndicBERT v2 + SMOTE + LogReg | 0.644 +/- 0.009 | 0.660 | 0.597 | 0.668 | 0.679 / 0.564 / 0.691 |
-| M4 Fine-tuned IndicBERT v2 (Round 2 head) | 0.757 +/- 0.018 | 0.763 | 0.711 | 0.780 | 0.773 / 0.732 / 0.765 |
-| M5 SASN: sarcasm-aware stance network (proposed) | 0.747 +/- 0.018 | 0.751 | 0.695 | 0.773 | 0.758 / 0.726 / 0.756 |
+| Model | macro-F1 (mean +/- std) | accuracy (mean +/- std) | macro-F1 EN rows | macro-F1 HI rows | F1 Favour / Against / None | sarcastic OOF rows: accuracy (n) |
+|---|---|---|---|---|---|---|
+| M1 TF-IDF + LogReg (class weights) | 0.671 +/- 0.015 | 0.678 +/- 0.015 | 0.599 | 0.706 | 0.681 / 0.637 / 0.696 | 0.811 (74) |
+| M2 TF-IDF + SMOTE + LogReg | 0.671 +/- 0.013 | 0.679 +/- 0.014 | 0.602 | 0.704 | 0.680 / 0.636 / 0.697 | 0.757 (74) |
+| M3 Frozen IndicBERT v2 + SMOTE + LogReg | 0.644 +/- 0.009 | 0.660 +/- 0.008 | 0.597 | 0.668 | 0.679 / 0.564 / 0.691 | 0.703 (74) |
+| M4 Fine-tuned IndicBERT v2 (Round 2 head) | 0.757 +/- 0.018 | 0.763 +/- 0.017 | 0.711 | 0.780 | 0.773 / 0.732 / 0.765 | 0.784 (74) |
+| M5 SASN: sarcasm-aware stance network (proposed) | 0.747 +/- 0.018 | 0.751 +/- 0.018 | 0.695 | 0.773 | 0.758 / 0.726 / 0.756 | 0.743 (74) |
+| M5-muril SASN, encoder google/muril-base-cased | 0.716 +/- 0.021 | 0.726 +/- 0.019 | 0.680 | 0.731 | 0.713 / 0.675 / 0.758 | 0.757 (74) |
+| M5-xlmrL SASN, encoder xlm-roberta-large | 0.783 +/- 0.023 | 0.784 +/- 0.020 | 0.748 | 0.802 | 0.792 / 0.779 / 0.778 | 0.757 (74) |
 
-**Chosen model: M4** (highest mean 5-fold CV macro-F1 on the training pool (no test set used)).
+Choice policy: candidates: every finished 5-fold CV variant on pool C; highest mean CV macro-F1; tie-break: an M5 variant within one std of the best and at least as accurate on the sarcastic out-of-fold rows wins. Test sets are never used for the choice. The chosen model is then retrained on the full pool of the best configuration (D once the YouTube labels exist, else C).
+
+**Chosen model: M5-xlmrL**. Rule that decided: highest mean CV macro-F1 (M5-xlmrL).
 
 ![cv](fig_cv.png)
 
@@ -26,17 +30,17 @@ Objective: train English + Hindi only; test Hindi and Bengali (Bengali zero-shot
 
 ![transfer](fig_transfer.png)
 
-## Final model M4_C on the fixed test sets (95% bootstrap CI, 1,000 resamples)
+## Final model M5-xlmrL_C on the fixed test sets (95% bootstrap CI, 1,000 resamples)
 
 | Test set | n | macro-F1 [95% CI] | accuracy | floor |
 |---|---|---|---|---|
-| en_test | 349 | 0.744 [0.68-0.80] | 0.782 | 0.238 |
-| hi_translated | 349 | 0.687 [0.62-0.74] | 0.748 | 0.238 |
-| hi_synthetic | 300 | 0.850 [0.81-0.89] | 0.850 | 0.187 |
-| hi_pilot | 75 | 0.864 [0.77-0.94] | 0.867 | 0.167 |
-| bn_translated | 349 | 0.673 [0.61-0.73] | 0.716 | 0.238 |
-| bn_synthetic | 300 | 0.766 [0.72-0.81] | 0.767 | 0.176 |
-| bn_pilot | 75 | 0.727 [0.61-0.82] | 0.733 | 0.167 |
+| en_test | 349 | 0.731 [0.67-0.79] | 0.779 | 0.238 |
+| hi_translated | 349 | 0.735 [0.67-0.80] | 0.785 | 0.238 |
+| hi_synthetic | 300 | 0.874 [0.83-0.91] | 0.873 | 0.187 |
+| hi_pilot | 75 | 0.879 [0.80-0.95] | 0.880 | 0.167 |
+| bn_translated | 349 | 0.656 [0.58-0.72] | 0.731 | 0.238 |
+| bn_synthetic | 300 | 0.816 [0.77-0.86] | 0.817 | 0.176 |
+| bn_pilot | 75 | 0.850 [0.76-0.92] | 0.853 | 0.167 |
 
 ![confusion](fig_confusion_final.png)
 
@@ -48,5 +52,7 @@ Objective: train English + Hindi only; test Hindi and Bengali (Bengali zero-shot
 | M4 | bn_synthetic sarcasm | 19 | 0.789 | 0.767 [0.44-0.95] |
 | M5 | hi_synthetic sarcasm | 19 | 0.737 | 0.444 [0.29-0.59] |
 | M5 | bn_synthetic sarcasm | 19 | 0.737 | 0.667 [0.37-0.89] |
+| M5-xlmrL | hi_synthetic sarcasm | 19 | 0.789 | 0.496 [0.31-0.63] |
+| M5-xlmrL | bn_synthetic sarcasm | 19 | 0.684 | 0.582 [0.28-0.86] |
 
 The sarcastic subsets are small; overlapping intervals mean no established difference.

@@ -33,3 +33,6 @@ data/review/translation_review_*.csv
 # YouTube data: the raw download (full comments, re-fetchable) stays local
 data/youtube/raw_comments.csv
 data/youtube/download_errors.json
+
+# Hugging Face Space build copy of src/ (made by deploy/build_space.py)
+deploy/space/src/

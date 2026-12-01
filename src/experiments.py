@@ -27,8 +27,13 @@ from data import LABELS, POOL_CONFIGS, best_config, report_youtube, test_sets, t
 from preprocess import preprocess  # noqa: E402
 
 OUT, PRED, MODELS_DIR = "outputs/final/", "outputs/final/preds/", "models/"
-# CV results are per training pool: C's in cv/, D's (with the YouTube labels) in cv_D/, so resuming never mixes pools
-CV = "outputs/final/cv/" if best_config() == "C" else f"outputs/final/cv_{best_config()}/"
+# CV results are per training pool: C's in cv/ (the model choice is made there), any other pool's in cv_<pool>/,
+# so resuming never mixes pools
+CV = "outputs/final/cv/"
+
+
+def cv_dir(cfg):
+    return CV if cfg == "C" else f"outputs/final/cv_{cfg}/"
 KINDS = ["M1", "M2", "M3", "M4", "M5"]
 NAMES = {"M1": "TF-IDF + LogReg (class weights)", "M2": "TF-IDF + SMOTE + LogReg", "M3": "Frozen IndicBERT v2 + SMOTE + LogReg",
          "M4": "Fine-tuned IndicBERT v2 (Round 2 head)", "M5": "SASN: sarcasm-aware stance network (proposed)"}
@@ -93,21 +98,22 @@ def fit_predict(kind, train, tests, emb=None, save_to=None, log=print, encoder="
     dtype = torch.bfloat16 if s["amp_dtype"] == "bf16" else torch.float16
     out = [sasn.predict(model, sasn.encode(tok, t, s["max_len"]), device, dtype=dtype)[0] for t in tests]
     if save_to:
-        save_transformer(model, tok, kind, save_to, hist)
+        save_transformer(model, tok, kind, save_to, hist, encoder, s)
     del model
     import torch
     torch.cuda.empty_cache()
     return out, hist
 
 
-def save_transformer(model, tok, kind, path, hist):
+def save_transformer(model, tok, kind, path, hist, encoder="indicbert", settings=None):
     import torch
+    import sasn
     os.makedirs(path, exist_ok=True)
     torch.save(model.state_dict(), os.path.join(path, "model.pt"))
     tok.save_pretrained(path)
     (model.net.config if kind == "M4" else model.encoder.config).save_pretrained(path)  # rebuild offline from this config
-    json.dump({"kind": kind, "labels": LABELS, "settings": __import__("sasn").SETTINGS, "epochs_log": hist},
-              open(os.path.join(path, "run_info.json"), "w"), indent=1)
+    json.dump({"kind": kind, "encoder": sasn.model_id(encoder), "labels": LABELS, "settings": settings or sasn.SETTINGS,
+               "epochs_log": hist}, open(os.path.join(path, "run_info.json"), "w"), indent=1)
 
 
 def embeddings(frames):
@@ -145,14 +151,15 @@ def run_cv(kinds=KINDS):
     cfg = best_config()
     pool = training_pool(cfg).assign(key=lambda d: np.arange(len(d)))
     fs = folds(pool)
-    os.makedirs(CV, exist_ok=True)
+    cvd = cv_dir(cfg)
+    os.makedirs(cvd, exist_ok=True)
     json.dump({"config": cfg, "n": len(pool), "folds": [len(te) for _, te in fs], "families": pool.family.value_counts().to_dict()},
-              open(CV + "pool.json", "w"), indent=1)
+              open(cvd + "pool.json", "w"), indent=1)
     emb = embeddings([pool]) if "M3" in kinds else None
     for tag in kinds:  # a model kind (M1..M5) or a Phase 3b variant tag; every tag uses the same folds
         kind, encoder, settings = spec(tag)
         for k, (tr, te) in enumerate(fs):
-            path = f"{CV}{tag}_fold{k}.json"
+            path = f"{cvd}{tag}_fold{k}.json"
             if os.path.exists(path):  # resume: a finished fold is kept, but only if it was made the same way
                 done = json.load(open(path))
                 assert done["config"] == cfg and done["n"] == len(te) and done.get("settings", settings) == settings, (
@@ -171,7 +178,7 @@ def run_cv(kinds=KINDS):
             oof = pd.DataFrame({"id": held.id.values, "family": held.family.values, "language": held.language.values, "fold": k,
                                 "gold": held.stance.values, "pred": [LABELS[i] for i in probs.argmax(1)]})
             oof[["p_favour", "p_against", "p_none"]] = np.round(probs, 5)  # kept for ensembles and class-prior offsets
-            oof.to_csv(f"{CV}{tag}_fold{k}_oof.csv", index=False)
+            oof.to_csv(f"{cvd}{tag}_fold{k}_oof.csv", index=False)
             json.dump(res, open(path, "w"), indent=1)
             print(f"   {tag} fold {k}: macro-F1 {res['macro_f1']:.3f} acc {res['accuracy']:.3f} {res['macro_f1_by_language']} "
                   f"({res['minutes']:.1f} min)", flush=True)
@@ -224,9 +231,33 @@ def cv_summary(tags=KINDS):
     return out
 
 
-def choose(summary):
-    """The final model: highest mean CV macro-F1. No test set is looked at."""
-    return max(summary, key=lambda k: summary[k]["macro_f1_mean"]) if summary else None
+def sarcasm_oof(tag, sarcastic_ids):
+    """Out-of-fold scores of a tag on the sarcastic training rows (pool C, synthetic phenomenon = sarcasm)."""
+    from evaluate import macro
+    d = oof(tag)
+    d = d[d.id.isin(sarcastic_ids)]
+    return {"n": len(d), "accuracy": round(float((d.gold == d.pred).mean()), 4), "macro_f1": round(macro(d.gold, d.pred), 4)}
+
+
+def choose(summary, sarc=None):
+    """(chosen tag, rule that decided). Highest mean 5-fold CV macro-F1, with one tie-break: an M5 (sarcasm-aware) variant
+    within one standard deviation of the best variant AND at least as accurate on the sarcastic out-of-fold rows is chosen
+    instead, because the instructor asked for sarcasm layers. No test set is looked at."""
+    if not summary:
+        return None, None
+    mean = lambda t: summary[t]["macro_f1_mean"]  # noqa: E731
+    best = max(summary, key=mean)
+    if spec(best)[0] == "M5":
+        return best, f"highest mean CV macro-F1 ({best})"
+    sarc, sd = sarc or {}, summary[best]["macro_f1_std"]
+    ok = [t for t in summary if spec(t)[0] == "M5" and mean(best) - mean(t) <= sd
+          and t in sarc and best in sarc and sarc[t]["accuracy"] >= sarc[best]["accuracy"]]
+    if ok:
+        t = max(ok, key=mean)
+        return t, (f"tie-break: {t} ({mean(t):.3f}) is within one std ({sd:.3f}) of the best, {best} ({mean(best):.3f}), "
+                   f"and at least as accurate on the sarcastic out-of-fold rows ({sarc[t]['accuracy']:.3f} vs "
+                   f"{sarc[best]['accuracy']:.3f})")
+    return best, f"highest mean CV macro-F1 ({best}); no M5 variant met the tie-break"
 
 
 def oof(tag):
@@ -314,27 +345,31 @@ def run_full(jobs=None):
     configs = [c for c in POOL_CONFIGS if c != "D" or best == "D"]
     jobs = jobs or [("M5", c) for c in configs] + [("M4", best)]
     tests = test_sets()
-    for kind, cfg in jobs:
-        tag = f"{kind}_{cfg}"
-        if os.path.exists(f"{PRED}{tag}_en_test.csv") and all(os.path.exists(f"{PRED}{tag}_{n}.csv") for n in tests):
+    for model_tag, cfg in jobs:  # model_tag: M1..M5 or a variant such as M5-xlmrL
+        kind, encoder, settings = spec(model_tag)
+        tag = f"{model_tag}_{cfg}"
+        if all(os.path.exists(f"{PRED}{tag}_{n}.csv") for n in tests):
             print(f"== {tag}: done, skipped")
             continue
         t0 = time.time()
         pool = training_pool(cfg)
         print(f"== full {tag}: {len(pool)} training rows ({pool.family.value_counts().to_dict()})", flush=True)
         save = f"{MODELS_DIR}{tag}" if cfg == best else None  # keep weights only for final candidates
-        probs, hist = fit_predict(kind, pool, list(tests.values()), save_to=save)
+        probs, hist = fit_predict(kind, pool, list(tests.values()), save_to=save, encoder=encoder, settings=settings)
         for (name, df), p in zip(tests.items(), probs):
             write_preds(df, p, f"{PRED}{tag}_{name}.csv")
-        json.dump({"kind": kind, "config": cfg, "n_train": len(pool), "minutes": round((time.time() - t0) / 60, 2),
-                   "epochs_log": hist}, open(f"{PRED}{tag}_run.json", "w"), indent=1)
+        json.dump({"tag": model_tag, "kind": kind, "encoder": encoder, "settings": settings, "config": cfg, "n_train": len(pool),
+                   "minutes": round((time.time() - t0) / 60, 2), "epochs_log": hist}, open(f"{PRED}{tag}_run.json", "w"), indent=1)
         print(f"   {tag}: {(time.time() - t0) / 60:.1f} min", flush=True)
 
 
-def finalize(kind, cfg, tests):
+def finalize(model_tag, cfg, tests):
     """models/final/ = the chosen model retrained on the full pool of the best configuration, with a model card."""
-    tag = f"{kind}_{cfg}"
-    if kind in ("M1", "M2", "M3") and not os.path.exists(f"{PRED}{tag}_en_test.csv"):
+    kind = spec(model_tag)[0]
+    tag = f"{model_tag}_{cfg}"
+    if kind in ("M4", "M5"):
+        run_full([(model_tag, cfg)])  # skipped if this exact run already exists
+    elif not os.path.exists(f"{PRED}{tag}_en_test.csv"):
         pool = training_pool(cfg).assign(key=lambda d: np.arange(len(d)))
         frames = [pool] + [t.assign(key=lambda d, o=o: o + np.arange(len(d))) for t, o in
                            zip(tests.values(), np.cumsum([len(pool)] + [len(t) for t in tests.values()])[:-1])]
@@ -344,8 +379,10 @@ def finalize(kind, cfg, tests):
             write_preds(df, p, f"{PRED}{tag}_{name}.csv")
     src, dst = f"{MODELS_DIR}{tag}", f"{MODELS_DIR}final"
     if os.path.isdir(src):
-        shutil.rmtree(dst, ignore_errors=True)
-        shutil.copytree(src, dst)
+        os.makedirs(dst, exist_ok=True)
+        for f in os.listdir(dst):  # empty it instead of deleting it: Windows may hold the folder itself open
+            shutil.rmtree(os.path.join(dst, f)) if os.path.isdir(os.path.join(dst, f)) else os.remove(os.path.join(dst, f))
+        shutil.copytree(src, dst, dirs_exist_ok=True)
     return tag
 
 
@@ -373,19 +410,28 @@ def sarcasm_subset(tag, name):
 
 def report():
     tests = test_sets()
-    summary = cv_summary()
-    winner = choose(summary)
+    summary = cv_summary(KINDS + list(VARIANTS))  # every finished 5-fold variant on pool C
+    pool_c = training_pool("C")
+    sarcastic = set(pool_c.id[pool_c.sarcasm == "1"])
+    sarc = {t: sarcasm_oof(t, sarcastic) for t in summary}
+    winner, rule = choose(summary, sarc)
     best = best_config()
     res = {"objective": "train English + Hindi only; test Hindi and Bengali (Bengali zero-shot)", "best_config": best,
-           "youtube_used": best == "D", "cv": summary, "cv_pool": json.load(open(CV + "pool.json")) if os.path.exists(CV + "pool.json") else None,
-           "chosen_model": winner, "choice_rule": "highest mean 5-fold CV macro-F1 on the training pool (no test set used)"}
+           "youtube_used": best == "D", "cv": summary, "cv_sarcasm_oof": sarc,
+           "cv_pool": json.load(open(CV + "pool.json")) if os.path.exists(CV + "pool.json") else None,
+           "chosen_model": winner, "choice_rule": rule,
+           "choice_policy": "candidates: every finished 5-fold CV variant on pool C; highest mean CV macro-F1; tie-break: an "
+                            "M5 variant within one std of the best and at least as accurate on the sarcastic out-of-fold "
+                            "rows wins. Test sets are never used for the choice. The chosen model is then retrained on the "
+                            "full pool of the best configuration (D once the YouTube labels exist, else C)."}
     if winner:
         res["final_tag"] = finalize(winner, best, tests)
         res["final_test"] = test_results(res["final_tag"], tests)
     res["transfer"] = {c: {n: v["macro_f1"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer_ci"] = {c: {n: v["ci95"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer"] = {c: v for c, v in res["transfer"].items() if v}
-    res["ablation_sarcasm"] = {m: {n: sarcasm_subset(f"{m}_{best}", n) for n in ("hi_synthetic", "bn_synthetic")} for m in ("M4", "M5")}
+    res["ablation_sarcasm"] = {m: {n: sarcasm_subset(f"{m}_{best}", n) for n in ("hi_synthetic", "bn_synthetic")}
+                               for m in dict.fromkeys(["M4", "M5", winner]) if m}
     res["m4_test"] = {n: v["macro_f1"] for n, v in test_results(f"M4_{best}", tests).items()}
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(OUT + "results.json", "w"), indent=1)
@@ -410,7 +456,7 @@ def figures(res):
                                         ("Hindi rows", lambda k: (cv[k]["by_language_mean"].get("hi", 0), cv[k]["by_language_std"].get("hi", 0)))]):
             m, s = zip(*[get(k) for k in ks])
             ax.bar(np.arange(len(ks)) + (j - 1) * 0.27, m, 0.27, yerr=s, capsize=3, label=lab)
-        ax.set_xticks(range(len(ks)), [f"{k}\n{NAMES[k].split(' (')[0][:28]}" for k in ks], fontsize=8)
+        ax.set_xticks(range(len(ks)), [f"{k}\n{cv[k]['name'].split(' (')[0].split(':')[0][:24]}" for k in ks], fontsize=7)
         ax.set_ylabel("macro-F1 (5-fold CV, mean +/- std)")
         ax.set_ylim(0, 1)
         ax.legend(frameon=False, fontsize=8)
@@ -455,8 +501,9 @@ def figures(res):
     ab = res["ablation_sarcasm"]
     if all(ab[m][n] for m in ab for n in ab[m]):
         fig, ax = plt.subplots(figsize=(5.5, 3.6))
+        w = 0.8 / len(ab)
         for j, m in enumerate(ab):
-            ax.bar(np.arange(2) + (j - 0.5) * 0.35, [ab[m][n]["accuracy"] for n in ab[m]], 0.35, label=f"{m}: {NAMES[m].split(':')[0]}")
+            ax.bar(np.arange(2) + (j - (len(ab) - 1) / 2) * w, [ab[m][n]["accuracy"] for n in ab[m]], w, label=m)
         ax.set_xticks(range(2), [f"{n} sarcasm (n={ab['M5'][n]['n']})" for n in ab["M5"]], fontsize=8)
         ax.set_ylabel("accuracy")
         ax.set_ylim(0, 1)
@@ -472,13 +519,18 @@ def write_md(res):
          f"Objective: {res['objective']}. Training pool: configuration {res['best_config']} "
          f"({'with' if res['youtube_used'] else 'without'} the YouTube labels). No Bengali text in any training pool, "
          "validation split, SMOTE step or model selection.", "", "## 5-fold group cross-validation (training pool)", "",
-         "| Model | macro-F1 (mean +/- std) | accuracy | macro-F1 EN rows | macro-F1 HI rows | F1 Favour / Against / None |",
-         "|---|---|---|---|---|---|"]
+         "| Model | macro-F1 (mean +/- std) | accuracy (mean +/- std) | macro-F1 EN rows | macro-F1 HI rows | "
+         "F1 Favour / Against / None | sarcastic OOF rows: accuracy (n) |", "|---|---|---|---|---|---|---|"]
+    sarc = res.get("cv_sarcasm_oof", {})
     for k, v in cv.items():
-        L.append(f"| {k} {v['name']} | {v['macro_f1_mean']:.3f} +/- {v['macro_f1_std']:.3f} | {v['accuracy_mean']:.3f} | "
-                 f"{v['by_language_mean'].get('en', float('nan')):.3f} | {v['by_language_mean'].get('hi', float('nan')):.3f} | "
-                 + " / ".join(f"{v['per_class_f1_mean'][l]:.3f}" for l in LABELS) + " |")
-    L += ["", f"**Chosen model: {res['chosen_model']}** ({res['choice_rule']}).", "", "![cv](fig_cv.png)", ""]
+        sa = sarc.get(k)
+        L.append(f"| {k} {v['name']} | {v['macro_f1_mean']:.3f} +/- {v['macro_f1_std']:.3f} | {v['accuracy_mean']:.3f} +/- "
+                 f"{v['accuracy_std']:.3f} | {v['by_language_mean'].get('en', float('nan')):.3f} | "
+                 f"{v['by_language_mean'].get('hi', float('nan')):.3f} | "
+                 + " / ".join(f"{v['per_class_f1_mean'][l]:.3f}" for l in LABELS)
+                 + (f" | {sa['accuracy']:.3f} ({sa['n']}) |" if sa else " | - |"))
+    L += ["", f"Choice policy: {res.get('choice_policy', '')}", "",
+          f"**Chosen model: {res['chosen_model']}**. Rule that decided: {res['choice_rule']}.", "", "![cv](fig_cv.png)", ""]
     if res["transfer"]:
         cols = list(next(iter(res["transfer"].values())))
         L += ["## Cross-lingual transfer (SASN, trained once per configuration; bn_* are zero-shot)", "",
@@ -508,7 +560,7 @@ def model_card(res):
     d = f"{MODELS_DIR}final"
     os.makedirs(d, exist_ok=True)
     k = res["chosen_model"]
-    L = [f"# Final model: {k} - {NAMES[k]}", "", f"Trained on configuration {res['best_config']} "
+    L = [f"# Final model: {k} - {res['cv'][k]['name']}", "", f"Trained on configuration {res['best_config']} "
          f"({' + '.join(POOL_CONFIGS[res['best_config']])}): English + Hindi only. Bengali is zero-shot.",
          f"Chosen by {res['choice_rule']}: {res['cv'][k]['macro_f1_mean']:.3f} +/- {res['cv'][k]['macro_f1_std']:.3f}.", "",
          "Input: (claim, preprocessed comment) with claim 'Climate change and global warming is a serious concern.'; "
@@ -540,7 +592,16 @@ def selfcheck():
         assert p.shape == (len(te), 3) and m["macro_f1"] > 0.9 and set(m["macro_f1_by_language"]) == {"en", "hi"}, (kind, m)
     from imblearn.pipeline import Pipeline as ImbPipeline
     assert isinstance(sk_model("M2"), ImbPipeline) and "smote" in sk_model("M3").named_steps
-    assert choose({"M1": {"macro_f1_mean": 0.6}, "M5": {"macro_f1_mean": 0.7}}) == "M5" and choose({}) is None
+    S = lambda m, sd=0.018: {"macro_f1_mean": m, "macro_f1_std": sd}  # noqa: E731
+    acc = lambda a: {"accuracy": a}  # noqa: E731
+    assert choose({"M1": S(0.6), "M5": S(0.7)})[0] == "M5" and choose({}) == (None, None)  # best is already an M5
+    assert choose({"M5-xlmrL": S(0.80), "M4": S(0.757)})[0] == "M5-xlmrL"  # a variant tag wins on its own merit
+    cv4 = {"M4": S(0.757), "M5": S(0.747), "M1": S(0.671)}
+    pick, why = choose(cv4, {"M4": acc(0.70), "M5": acc(0.75), "M1": acc(0.5)})
+    assert pick == "M5" and why.startswith("tie-break")  # within one std and at least as good on sarcastic rows
+    assert choose(cv4, {"M4": acc(0.75), "M5": acc(0.70)})[0] == "M4"  # worse on sarcastic rows
+    assert choose({"M4": S(0.757, 0.005), "M5": S(0.747)}, {"M4": acc(0.7), "M5": acc(0.9)})[0] == "M4"  # outside one std
+    assert choose(cv4)[0] == "M4"  # no sarcasm scores: plain highest mean
     global PRED
     PRED = tempfile.mkdtemp() + "/"
     df = pd.DataFrame({"id": list("abcd"), "stance": ["Favour", "Against", "None", "Against"], "language": "hi",

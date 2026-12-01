@@ -60,12 +60,18 @@ figures: `outputs/final/results.md`.
 6. Then Phase 4 (`predict_file.py`), 5 (Space; STOP before creating any Hugging Face repo), 6 (paper, diagram, README),
    7 (fresh-clone checks).
 
-## Decision rule: M4 vs M5
+## Model choice rule (replaces the earlier M4-vs-M5 rule; set 2026-12-02)
 
-Compare 5-fold CV mean macro-F1 on the same folds of the best available training pool (D once the YouTube labels exist,
-else C), same encoder. Choose **M5 only if its mean exceeds M4's by at least 0.005**; otherwise keep **M4** (the
-simpler Round 2 head). Report both means +/- std. Test sets are never used for this choice; they are evaluated once,
-for the chosen model only.
+* Candidates: every finished 5-fold CV variant on pool C (M1-M5, M5-muril, M5-xlmrL). No M4-xlmrL CV (no time);
+  mDeBERTa skipped (tokenizer blocked).
+* Choose the highest mean CV macro-F1.
+* Tie-break: if an M5 (sarcasm-aware) variant is within one standard deviation of the best variant AND at least as
+  accurate on the sarcastic rows of the out-of-fold predictions (the 74 HI-SYN sarcasm rows of pool C), choose that
+  M5 variant, because the instructor asked for sarcasm layers.
+* `src/experiments.py report` applies this rule (`choose()`), and writes all means +/- std, the sarcastic-row scores
+  and the rule that decided to `outputs/final/results.md/.json`. Test sets are never used for the choice.
+* The model choice stays from pool C. The chosen model is retrained once on the full pool of the best configuration:
+  C now, D (no new CV) once `data/youtube/youtube_hindi_stance.csv` exists, then evaluated once on every fixed test set.
 
 ## Commands to resume (PowerShell, in C:\Users\gupta\Desktop\NLP)
 

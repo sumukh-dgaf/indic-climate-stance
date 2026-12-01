@@ -1,0 +1,42 @@
+{
+ "tag": "M5-xlmrL",
+ "kind": "M5",
+ "encoder": "xlm-roberta-large",
+ "settings": {
+  "lr": 1e-05,
+  "batch": 8,
+  "grad_accum": 4,
+  "grad_ckpt": true,
+  "freeze_word_embeddings": true
+ },
+ "config": "C",
+ "n_train": 5274,
+ "minutes": 16.31,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.6631,
+   "minutes": 2.65
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.7588,
+   "minutes": 5.25
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7789,
+   "minutes": 7.84
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.779,
+   "minutes": 10.41
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.786,
+   "minutes": 12.99
+  }
+ ]
+}
