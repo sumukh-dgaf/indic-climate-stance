@@ -72,7 +72,9 @@ def draw(encoder, path_png, path_svg):
     ax.add_patch(FancyBboxPatch((8.55, 0.4), 2.3, 7.85, boxstyle="round,pad=0.02,rounding_size=0.1", fc="none", ec=GREY,
                                 lw=1.4, ls="--"))
     ax.text(9.7, 7.95, "Training only", ha="center", fontsize=11, weight="bold", color=GREY)
-    notes = [("Data", "English (GWStance +\nSemEval) + Hindi\n(NLLB translations,\nsynthetic; YouTube\nonce labelled).\nNo Bengali text."),
+    from data import youtube_available
+    yt = "synthetic, labelled\nYouTube comments)." if youtube_available() else "synthetic; YouTube\nonce labelled)."
+    notes = [("Data", f"English (GWStance +\nSemEval) + Hindi\n(NLLB translations,\n{yt}\nNo Bengali text."),
              ("Loss", "class-weighted CE\n(stance) + 0.5 x BCE\n(sarcasm), masked to\nrows with a\nsarcasm label"),
              ("Selection", "5-fold group CV\n(StratifiedGroupKFold,\nseed 42); early\nstopping on 10%\nof each fold"),
              ("Baselines", "TF-IDF + LogReg;\nSMOTE + LogReg on\nTF-IDF (M2) and on\nfrozen embeddings\n(M3)")]

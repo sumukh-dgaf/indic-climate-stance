@@ -18,6 +18,8 @@ from data import LABELS, POOL_CONFIGS, best_config, load_youtube, test_sets, tra
 from make_report import table, word_pages  # noqa: E402
 
 OUT = "docs/Technical_Paper.docx"
+SHORT = {"M3": "Frozen IndicBERT v2 + SMOTE", "M5": "SASN, IndicBERT v2", "M5-muril": "SASN, MuRIL",
+         "M5-xlmrL": "SASN, XLM-R large"}  # table labels; the full names are in results.md
 NAVY = RGBColor(0x1F, 0x2A, 0x44)
 TEAM = ("Sumukh Gupta (S24CSEU0570), Neya Tripathi (S24CSEU0609), Aaditya Goel (S24CSEU0614), Kushika Mishra "
         "(S24CSEU0652), Eklavya Sharma (S24CSEU0798)")
@@ -103,8 +105,9 @@ def build(F, size):
     t.add_run(f"Group 25: {TEAM}\nCSET346 Natural Language Processing, Bennett University. Instructor: Dr. Supriya Chanda. "
               "Code: github.com/sumukh-dgaf/indic-climate-stance").font.size = Pt(size - 1)
 
-    hi_sets = [n for n in ft if n.startswith("hi_")]
-    bn_sets = [n for n in ft if n.startswith("bn_")]
+    # matched pairs only (translated, synthetic, pilot exist in both languages); hi_youtube is reported on its own
+    hi_sets = [f"hi_{s}" for s in ("translated", "synthetic", "pilot")]
+    bn_sets = [f"bn_{s}" for s in ("translated", "synthetic", "pilot")]
     mean = lambda ns: sum(ft[n]["macro_f1"] for n in ns) / len(ns)  # noqa: E731
     head("Abstract")
     para(f"We classify the stance of a comment toward the claim \"Climate change and global warming is a serious concern\" "
@@ -115,8 +118,9 @@ def build(F, size):
          f"that adds a sarcasm branch and emoji features to a multilingual encoder. Under 5-fold group cross-validation the "
          f"chosen model, SASN on XLM-R large, reaches macro-F1 {f3(wcv['macro_f1_mean'])} +/- {f3(wcv['macro_f1_std'])} "
          f"(TF-IDF baseline {f3(cv['M1']['macro_f1_mean'])}). On the fixed test sets it scores a mean macro-F1 of "
-         f"{f3(mean(hi_sets))} on Hindi and {f3(mean(bn_sets))} on zero-shot Bengali. The model is served through a web "
-         "interface and an API.")
+         f"{f3(mean(hi_sets))} on Hindi and {f3(mean(bn_sets))} on zero-shot Bengali"
+         + (f", but only {f3(ft['hi_youtube']['macro_f1'])} on held-out real YouTube comments, the hardest set"
+            if "hi_youtube" in ft else "") + ". The model is served through a web interface and an API.")
 
     head("1. Introduction")
     para("Stance detection asks whether a text supports, opposes or is neutral toward a target [3]. Public stance data on "
@@ -216,13 +220,13 @@ def build(F, size):
          "and at least as accurate on the sarcastic out-of-fold rows would win a tie. Test sets are never used for the "
          "choice. The chosen model is retrained on the full pool and evaluated once, with 1,000-resample bootstrap 95% "
          "confidence intervals. The transfer study trains SASN (IndicBERT v2) on configurations "
-         + ", ".join(f"{c} ({'+'.join(v)})" for c, v in POOL_CONFIGS.items() if c != "D") + ".")
+         + ", ".join(f"{c} ({'+'.join(v)})" for c, v in POOL_CONFIGS.items() if c in R["transfer"]) + ".")
 
     head("6. Results")
     rows = [["Model", "macro-F1 (mean +/- std)", "accuracy", "EN rows", "HI rows", "sarcastic rows acc."]]
     for k, v in cv.items():
         sa = R["cv_sarcasm_oof"].get(k)
-        rows.append([f"{k}: {v['name'].split(' (')[0].split(':')[0][:34]}", f"{f3(v['macro_f1_mean'])} +/- {f3(v['macro_f1_std'])}",
+        rows.append([f"{k}: {SHORT.get(k, v['name'].split(' (')[0].split(':')[0])}", f"{f3(v['macro_f1_mean'])} +/- {f3(v['macro_f1_std'])}",
                      f3(v["accuracy_mean"]), f3(v["by_language_mean"]["en"]), f3(v["by_language_mean"]["hi"]),
                      f"{f3(sa['accuracy'])} (n={sa['n']})" if sa else "-"])
     table(doc, rows, size, [5.6, 3.2, 1.7, 1.5, 1.5, 2.6])
@@ -245,6 +249,16 @@ def build(F, size):
          f"added {gain:+.3f} macro-F1 over M4. English-only training already transfers to Bengali (Table 3, row A); adding "
          "Hindi translations helps the translated sets, and adding synthetic Hindi comments helps the comment-style sets in "
          "both languages, including zero-shot Bengali, while lowering the translated sets.")
+    if "hi_youtube" in ft:
+        y, cd = ft["hi_youtube"], R["youtube_pool_c_vs_d"]
+        sup = {l: y["per_class"][l]["support"] for l in LABELS}
+        para(f"Real comments are much harder: on hi_youtube (n={y['n']}; Favour {sup['Favour']}, Against {sup['Against']}, "
+             f"None {sup['None']}) the final model reaches macro-F1 {f3(y['macro_f1'])} [{y['ci95'][0]:.2f}-{y['ci95'][1]:.2f}] "
+             f"against {f3(ft['hi_synthetic']['macro_f1'])} on the synthetic Hindi test; Against F1 is "
+             f"{f3(y['per_class']['Against']['f1'])} with {sup['Against']} Against rows and "
+             f"{y['predicted_counts']['Against']} Against prediction(s). For comparison only (the final model was fixed before "
+             f"testing), the same architecture trained on pool C without YouTube comments scores {f3(cd['C']['macro_f1'])} "
+             f"[{cd['C']['ci95'][0]:.2f}-{cd['C']['ci95'][1]:.2f}] on this set; the intervals overlap.")
 
     head("7. Error Analysis")
     ph = lambda n: ft[n].get("accuracy_by_phenomenon", {})  # noqa: E731
@@ -253,15 +267,24 @@ def build(F, size):
     para("Phenomena (synthetic tests, accuracy): Hindi weakest "
          + ", ".join(f"{k} {v['accuracy']:.2f} (n={v['n']})" for k, v in low("hi_synthetic")) + "; Bengali weakest "
          + ", ".join(f"{k} {v['accuracy']:.2f} (n={v['n']})" for k, v in low("bn_synthetic"))
-         + f". Romanised Hindi is handled well (accuracy {ph('hi_synthetic')['roman']['accuracy']:.2f}) and negation in Hindi "
-         f"({ph('hi_synthetic')['negation']['accuracy']:.2f}) better than in Bengali ({ph('bn_synthetic')['negation']['accuracy']:.2f}). "
-         f"Sarcasm: on the 19 sarcastic rows per language, accuracy is {ab[win]['hi_synthetic']['accuracy']:.2f} (Hindi) and "
+         + f". Romanised comments: Hindi {ph('hi_synthetic')['roman']['accuracy']:.2f}, Bengali "
+         f"{ph('bn_synthetic')['roman']['accuracy']:.2f}; negation: Hindi {ph('hi_synthetic')['negation']['accuracy']:.2f}, "
+         f"Bengali {ph('bn_synthetic')['negation']['accuracy']:.2f}. "
+         + (f"On the {ab[win]['hi_youtube']['n']} real sarcastic YouTube comments accuracy is "
+            f"{ab[win]['hi_youtube']['accuracy']:.2f} (M4: {ab['M4']['hi_youtube']['accuracy']:.2f}). "
+            if ab[win].get("hi_youtube") else "")
+         + f"Sarcasm: on the {ab[win]['hi_synthetic']['n']} sarcastic synthetic rows per language, accuracy is "
+         f"{ab[win]['hi_synthetic']['accuracy']:.2f} (Hindi) and "
          f"{ab[win]['bn_synthetic']['accuracy']:.2f} (Bengali), against M4 {ab['M4']['hi_synthetic']['accuracy']:.2f} / "
          f"{ab['M4']['bn_synthetic']['accuracy']:.2f}; the subsets are too small for the difference to be established. "
          f"Hindi vs Bengali: the mean test macro-F1 gap is {mean(hi_sets) - mean(bn_sets):+.3f}; the largest gap is on the "
          f"translated sets ({f3(ft['hi_translated']['macro_f1'])} vs {f3(ft['bn_translated']['macro_f1'])}), where Against "
          f"recall drops from {ft['hi_translated']['per_class']['Against']['recall']:.2f} to "
          f"{ft['bn_translated']['per_class']['Against']['recall']:.2f}.")
+    if os.path.exists("outputs/final/fig_confusion_final.png"):
+        doc.add_picture("outputs/final/fig_confusion_final.png", width=Cm(15.5))
+        doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        caption(f"Figure 2. Confusion matrices of {R['final_tag']} on the Hindi (top) and Bengali (bottom, zero-shot) tests.")
 
     head("8. Deployment")
     b = F["bench"]
@@ -276,16 +299,20 @@ def build(F, size):
             f"{s['rows']:,}-row input.csv {s['seconds_1000_rows']:.0f} s, and the returned output_25.csv "
             + ("kept every Id in order." if s["output_contract_ok"] else "did NOT keep the Ids in order.")
             if s else " End-to-end test through the public link: not yet measured.")
+    hf = load("deploy/hf_model.json")  # written by deploy/upload_model.py after a successful upload
     para("src/predict_file.py reads input.csv (Id, text) and writes output_25.csv (Id, label) with every Id in the same "
          "order. A Gradio application offers a single-comment tab (label, three probabilities, sarcasm probability, "
          "detected script), a CSV tab with the same input/output contract, and an API (gradio_client). It is hosted from "
-         "a laptop GPU with a public share link (deploy/run_local.py), live while the laptop runs it; the weights are on the "
-         "Hugging Face Hub as a public model repository, and deploy/space is a ready-to-deploy Space (Gradio Spaces need a "
+         "a laptop GPU with a public share link (deploy/run_local.py), live while the laptop runs it; "
+         + (f"the weights are public on the Hugging Face Hub ({hf['url']}); " if hf else "")
+         + "deploy/space is a ready-to-deploy Space (Gradio Spaces need a "
          f"paid tier). {timing}{live}")
 
     head("9. Limitations and Ethics")
     para("No test set is real, independently annotated Hindi or Bengali social-media data: they are machine translations, "
-         "LLM-generated comments (human-reviewed), the team pilot and, once labelled, one annotator's YouTube labels. The "
+         "LLM-generated comments (human-reviewed), the team pilot and one annotator's YouTube labels"
+         + (f" (the held-out YouTube test has {ft['hi_youtube']['n']} comments from {F['yt_test_videos']} videos and is "
+            "None-heavy, so its interval is wide)" if "hi_youtube" in ft else "") + ". The "
          "synthetic test set shares a generator with synthetic training data, so its scores are optimistic. Results use one "
          "seed. YouTube comments are public; no usernames, channel ids or profile links are stored, and the raw download is "
          "not redistributed. GWStance has no licence and NLLB-200 is non-commercial, so the work is research-only. Claude "
@@ -293,9 +320,11 @@ def build(F, size):
 
     head("10. Conclusion")
     para(f"Training on English and Hindi only, a sarcasm-aware network on XLM-R large reached CV macro-F1 "
-         f"{f3(wcv['macro_f1_mean'])} and transferred zero-shot to Bengali with a mean test macro-F1 of {f3(mean(bn_sets))}. "
-         "Next steps: label the YouTube sample to obtain a real Hindi test set, repeat runs over several seeds, and target "
-         "sarcasm and Bengali negation with more varied training data.")
+         f"{f3(wcv['macro_f1_mean'])} and transferred zero-shot to Bengali with a mean test macro-F1 of {f3(mean(bn_sets))}"
+         + (f" (Hindi on the same set types: {f3(mean(hi_sets))}); on real YouTube comments it reaches only "
+            f"{f3(ft['hi_youtube']['macro_f1'])}, so the proxy test sets overstate real-world accuracy" if "hi_youtube" in ft else "")
+         + ". Next steps: a larger real Hindi and Bengali test set with several annotators, repeated runs over several "
+         "seeds, and more varied training data for sarcasm, the rare Against class and Bengali negation.")
 
     head("References")
     for i, ref in enumerate(REFS, 1):

@@ -48,7 +48,9 @@ def main(repo, model_dir="models/final"):
     api.create_repo(repo, repo_type="model", private=False, exist_ok=True)
     open(os.path.join(model_dir, "README.md"), "w", encoding="utf-8").write(card(model_dir, repo))
     api.upload_folder(repo_id=repo, folder_path=model_dir, repo_type="model", allow_patterns=FILES + ["README.md"])
-    print(f"uploaded {model_dir} to https://huggingface.co/{repo}")
+    url = f"https://huggingface.co/{repo}"
+    json.dump({"repo": repo, "url": url}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hf_model.json"), "w"))
+    print(f"uploaded {model_dir} to {url}")
 
 
 def selfcheck():

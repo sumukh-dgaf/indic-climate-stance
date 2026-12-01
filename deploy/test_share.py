@@ -39,9 +39,13 @@ def check_output(path, ids):
     return out.columns.tolist() == ["Id", "label"] and out.Id.tolist() == ids and set(out.label) <= {"Favour", "Against", "None"}
 
 
-def main():
+def main(url=None):
+    """url=None: the public link from last_url.txt (-> share_test.json); --url <local URL> -> local_test.json."""
     from gradio_client import Client, handle_file
-    url = [l.split(": ", 1)[1].strip() for l in open(os.path.join(HERE, "last_url.txt"), encoding="utf-8") if l.startswith("public:")][0]
+    public = url is None
+    url = url or [l.split(": ", 1)[1].strip() for l in open(os.path.join(HERE, "last_url.txt"), encoding="utf-8")
+                  if l.startswith("public:")][0]
+    assert url and url != "None", "no public URL in deploy/last_url.txt (the share link was not created)"
     c = Client(url, verbose=False)
     res = {"url": url, "comments": []}
     t0 = time.time()
@@ -59,7 +63,8 @@ def main():
     res["seconds_1000_rows"] = round(time.time() - t0, 1)
     res["output_contract_ok"] = check_output(out, ids)
     res["rows"] = len(ids)
-    json.dump(res, open(os.path.join(HERE, "share_test.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    out_json = os.path.join(HERE, "share_test.json" if public else "local_test.json")  # only a public run feeds the paper
+    json.dump(res, open(out_json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(json.dumps({k: v for k, v in res.items() if k != "comments"}, indent=1))
     assert res["output_contract_ok"], "output_25.csv does not match the input Ids/order"
 
@@ -77,4 +82,4 @@ def selfcheck():
 
 
 if __name__ == "__main__":
-    selfcheck() if "--check" in sys.argv else main()
+    selfcheck() if "--check" in sys.argv else main(sys.argv[sys.argv.index("--url") + 1] if "--url" in sys.argv else None)

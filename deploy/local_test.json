@@ -1,0 +1,149 @@
+{
+ "url": "http://127.0.0.1:7860/",
+ "comments": [
+  {
+   "lang": "hi",
+   "label": "Favour",
+   "sarcasm": 0.053,
+   "script": "Hindi (Devanagari)",
+   "seconds": 1.25
+  },
+  {
+   "lang": "hi",
+   "label": "Against",
+   "sarcasm": 0.1257,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.09
+  },
+  {
+   "lang": "hi",
+   "label": "None",
+   "sarcasm": 0.0542,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.09
+  },
+  {
+   "lang": "hi",
+   "label": "Favour",
+   "sarcasm": 0.0573,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.15
+  },
+  {
+   "lang": "hi",
+   "label": "None",
+   "sarcasm": 0.1834,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.12
+  },
+  {
+   "lang": "hi",
+   "label": "None",
+   "sarcasm": 0.0517,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.09
+  },
+  {
+   "lang": "hi",
+   "label": "Favour",
+   "sarcasm": 0.0578,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.09
+  },
+  {
+   "lang": "hi",
+   "label": "Against",
+   "sarcasm": 0.114,
+   "script": "Hindi (Devanagari)",
+   "seconds": 0.08
+  },
+  {
+   "lang": "hi",
+   "label": "Favour",
+   "sarcasm": 0.0486,
+   "script": "Latin (English or Romanised)",
+   "seconds": 0.14
+  },
+  {
+   "lang": "hi",
+   "label": "Against",
+   "sarcasm": 0.0998,
+   "script": "Latin (English or Romanised)",
+   "seconds": 0.14
+  },
+  {
+   "lang": "bn",
+   "label": "Favour",
+   "sarcasm": 0.0515,
+   "script": "Bengali",
+   "seconds": 0.09
+  },
+  {
+   "lang": "bn",
+   "label": "Against",
+   "sarcasm": 0.1058,
+   "script": "Bengali",
+   "seconds": 0.16
+  },
+  {
+   "lang": "bn",
+   "label": "None",
+   "sarcasm": 0.0621,
+   "script": "Bengali",
+   "seconds": 0.16
+  },
+  {
+   "lang": "bn",
+   "label": "Favour",
+   "sarcasm": 0.0578,
+   "script": "Bengali",
+   "seconds": 0.14
+  },
+  {
+   "lang": "bn",
+   "label": "Against",
+   "sarcasm": 0.1467,
+   "script": "Bengali",
+   "seconds": 0.14
+  },
+  {
+   "lang": "bn",
+   "label": "Favour",
+   "sarcasm": 0.0514,
+   "script": "Bengali",
+   "seconds": 0.16
+  },
+  {
+   "lang": "bn",
+   "label": "Favour",
+   "sarcasm": 0.0586,
+   "script": "Bengali",
+   "seconds": 0.06
+  },
+  {
+   "lang": "bn",
+   "label": "Against",
+   "sarcasm": 0.0843,
+   "script": "Bengali",
+   "seconds": 0.09
+  },
+  {
+   "lang": "bn",
+   "label": "None",
+   "sarcasm": 0.0623,
+   "script": "Latin (English or Romanised)",
+   "seconds": 0.15
+  },
+  {
+   "lang": "bn",
+   "label": "Against",
+   "sarcasm": 0.0622,
+   "script": "Latin (English or Romanised)",
+   "seconds": 0.14
+  }
+ ],
+ "seconds_20_comments": 3.5,
+ "seconds_1000_rows": 4.8,
+ "output_contract_ok": true,
+ "rows": 1000
+}

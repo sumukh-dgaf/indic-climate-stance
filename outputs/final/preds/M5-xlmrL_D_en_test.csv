@@ -1,0 +1,350 @@
+id,gold,pred,p_favour,p_against,p_none,language,phenomenon,source
+gwstance_1_0_t13,Against,None,0.19594,0.01956,0.78449,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_0_t21,None,None,0.04186,0.00809,0.95004,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_0_t24,Favour,Favour,0.98615,0.00244,0.01141,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_0_t27,Against,Against,0.00459,0.9923,0.00311,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_0_t6,Favour,Favour,0.93035,0.00797,0.06168,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_0_t7,Against,Against,0.00978,0.97702,0.01321,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_1_t14,Against,Against,0.00368,0.99212,0.0042,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_1_t19,Against,Favour,0.88021,0.0205,0.09929,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_1_t29,None,None,0.06923,0.00746,0.92331,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_2_t3,Favour,Favour,0.99012,0.00157,0.00831,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_3_t0,Favour,None,0.40835,0.005,0.58665,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_3_t10,Favour,Favour,0.6735,0.02514,0.30136,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_3_t28,Favour,Favour,0.65728,0.00438,0.33834,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_3_t7,Favour,Favour,0.81285,0.00568,0.18146,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_4_t16,None,None,0.05189,0.00598,0.94213,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_4_t2,None,None,0.03017,0.07762,0.89221,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_5_t18,None,None,0.02282,0.00701,0.97017,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_6_t21,Against,Against,0.00516,0.98924,0.0056,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_6_t25,Favour,Favour,0.99337,0.00161,0.00502,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_6_t29,Favour,Favour,0.98382,0.00328,0.0129,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_6_t7,None,None,0.01853,0.0587,0.92277,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_7_t1,None,Against,0.13914,0.47764,0.38323,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_7_t24,Against,Against,0.0046,0.99229,0.00312,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_7_t5,None,None,0.08384,0.00619,0.90996,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_9_t1,Against,Against,0.00645,0.99017,0.00338,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_1_9_t12,Favour,Favour,0.99058,0.00219,0.00723,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_0_t4,None,None,0.05559,0.03405,0.91037,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_1_t10,Favour,Favour,0.97717,0.00135,0.02149,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_1_t23,None,None,0.03012,0.08781,0.88207,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_1_t28,Against,Against,0.01791,0.75878,0.22331,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_1_t9,None,Favour,0.83952,0.00366,0.15682,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_2_t1,Favour,Favour,0.95024,0.0025,0.04727,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_2_t17,None,Favour,0.83121,0.00463,0.16416,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_2_t35,Favour,Favour,0.90507,0.00245,0.09248,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_2_t8,None,None,0.02977,0.0128,0.95742,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_3_t10,None,None,0.01862,0.00498,0.9764,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_3_t36,None,None,0.01839,0.00801,0.9736,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_3_t4,Favour,None,0.29814,0.02209,0.67978,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_4_t33,None,None,0.01511,0.04082,0.94407,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_4_t35,Favour,Favour,0.99268,0.00197,0.00535,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_4_t5,None,Favour,0.59311,0.01507,0.39183,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_4_t7,None,None,0.04628,0.00468,0.94904,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_4_t9,None,Against,0.01231,0.95983,0.02786,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_5_t12,Favour,Favour,0.97496,0.0038,0.02124,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_5_t29,None,None,0.0245,0.00881,0.96669,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_5_t39,Favour,None,0.3503,0.00603,0.64367,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_6_t35,None,None,0.02636,0.05964,0.914,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_6_t8,Favour,Favour,0.94772,0.00231,0.04997,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_7_t10,None,Favour,0.93591,0.00303,0.06105,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_7_t16,None,None,0.02102,0.0152,0.96377,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_7_t28,None,None,0.06049,0.00769,0.93182,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_7_t32,Against,Against,0.03587,0.72958,0.23456,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_8_t10,Favour,Favour,0.95272,0.00568,0.0416,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_8_t36,Against,None,0.35424,0.02677,0.61898,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_9_t18,None,Against,0.02312,0.89257,0.08431,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_2_9_t6,Favour,Favour,0.97607,0.00208,0.02185,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_0_t11,Favour,Favour,0.84415,0.00656,0.14929,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_0_t2,Against,Against,0.00554,0.98777,0.00669,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_0_t37,None,Favour,0.61523,0.00685,0.37792,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_1_t20,Against,None,0.027,0.36456,0.60844,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_1_t31,None,Favour,0.68877,0.00989,0.30134,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_1_t32,Against,None,0.05748,0.07267,0.86985,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_1_t38,Favour,Favour,0.67718,0.01384,0.30898,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_2_t11,None,None,0.02005,0.00694,0.97301,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_2_t15,Against,Favour,0.93022,0.00222,0.06756,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_3_t13,None,Favour,0.75384,0.00651,0.23965,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_3_t28,Favour,Favour,0.65188,0.02033,0.32779,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_4_t16,None,Favour,0.56745,0.00548,0.42708,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_4_t2,None,None,0.05605,0.0051,0.93885,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t1,None,None,0.02936,0.00914,0.9615,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t16,Favour,Favour,0.98531,0.00177,0.01292,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t18,None,None,0.03328,0.01607,0.95064,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t25,None,Favour,0.93813,0.00379,0.05808,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t28,Favour,Favour,0.84521,0.00436,0.15043,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t38,None,None,0.01904,0.0252,0.95576,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_5_t4,None,None,0.02105,0.4804,0.49856,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_6_t18,Against,Favour,0.65479,0.02546,0.31974,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_7_t17,None,None,0.1272,0.06532,0.80748,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_7_t24,Against,Against,0.00511,0.98753,0.00737,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_7_t29,None,None,0.23794,0.0236,0.73846,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_7_t39,None,None,0.02597,0.02122,0.95282,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_7_t8,None,None,0.04998,0.32305,0.62697,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_8_t0,Against,Against,0.02313,0.89185,0.08503,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_8_t10,None,None,0.02734,0.01215,0.96051,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_8_t21,Favour,Favour,0.79316,0.00551,0.20133,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_8_t23,Favour,Favour,0.9935,0.00188,0.00462,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_8_t31,Favour,Favour,0.96886,0.00201,0.02912,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_9_t1,None,Favour,0.55734,0.0052,0.43746,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_9_t12,None,None,0.03244,0.00464,0.96292,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_3_9_t33,None,None,0.0183,0.01259,0.96912,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_0_t12,Favour,Favour,0.71783,0.03257,0.2496,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_0_t13,Favour,Favour,0.99259,0.00123,0.00618,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_0_t19,Favour,Favour,0.9861,0.00133,0.01257,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_0_t28,Favour,Favour,0.99437,0.00139,0.00423,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_0_t42,Favour,Favour,0.98582,0.00148,0.0127,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_1_t0,None,None,0.03269,0.0125,0.95481,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_1_t22,None,None,0.02134,0.01268,0.96598,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_1_t36,Against,Against,0.00484,0.9903,0.00486,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_1_t39,None,None,0.03384,0.08927,0.87689,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_1_t44,None,Favour,0.9349,0.00224,0.06286,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_2_t12,Against,Against,0.01723,0.87493,0.10784,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_2_t2,Favour,Favour,0.97047,0.00179,0.02774,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_2_t4,None,None,0.02391,0.01057,0.96552,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_2_t9,None,None,0.06747,0.00492,0.9276,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_3_t25,Against,Against,0.00728,0.97675,0.01597,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_3_t26,Favour,Favour,0.65021,0.01688,0.33291,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_3_t27,None,Favour,0.64333,0.00485,0.35183,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_3_t37,Against,Against,0.00607,0.96215,0.03179,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_4_t1,None,None,0.02156,0.00984,0.96861,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_4_t16,Favour,Favour,0.70544,0.00842,0.28614,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_4_t21,None,Against,0.00832,0.97348,0.0182,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_4_t31,Favour,Favour,0.68215,0.01765,0.3002,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_4_t43,None,None,0.43486,0.00786,0.55728,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t13,Against,Against,0.02156,0.88754,0.0909,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t14,None,None,0.04884,0.00623,0.94493,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t19,Against,Against,0.0044,0.99104,0.00456,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t24,None,None,0.04421,0.07047,0.88532,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t27,Favour,Favour,0.98985,0.00145,0.0087,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t32,None,Against,0.04149,0.84574,0.11277,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_5_t34,None,None,0.04946,0.01599,0.93456,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_6_t28,Favour,Favour,0.98405,0.00159,0.01436,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_6_t32,Favour,Favour,0.9817,0.00195,0.01636,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_6_t34,None,None,0.01692,0.013,0.97008,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_6_t40,None,None,0.0803,0.00558,0.91412,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_7_t17,None,None,0.01991,0.00699,0.97309,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_7_t23,None,None,0.1484,0.00718,0.84443,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_7_t3,None,Favour,0.64044,0.00587,0.35369,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t0,Favour,Favour,0.9671,0.00337,0.02953,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t11,None,None,0.33947,0.00555,0.65498,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t27,Favour,Favour,0.92553,0.00351,0.07096,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t29,None,None,0.01617,0.00737,0.97646,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t3,Favour,None,0.24995,0.00491,0.74513,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t30,Favour,Favour,0.97996,0.00189,0.01815,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_8_t39,Favour,Favour,0.6618,0.00511,0.3331,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_9_t1,Against,Favour,0.83102,0.09766,0.07131,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_9_t17,Favour,None,0.44215,0.00651,0.55134,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_4_9_t30,None,None,0.02284,0.00378,0.97338,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_0_t19,Favour,Favour,0.8769,0.00952,0.11359,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_0_t22,Favour,None,0.26065,0.30096,0.43838,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_0_t35,Against,Against,0.00454,0.99185,0.00362,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_0_t39,Favour,Favour,0.95094,0.00628,0.04277,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_0_t49,Against,None,0.02292,0.01183,0.96524,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_1_t3,Favour,Favour,0.96293,0.00397,0.03309,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_1_t39,None,None,0.30439,0.0063,0.68931,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_1_t7,None,Favour,0.93788,0.00669,0.05544,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_2_t11,None,Against,0.00516,0.98781,0.00703,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_3_t21,None,None,0.29188,0.00451,0.70361,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_3_t22,Favour,Favour,0.98873,0.00162,0.00965,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_3_t8,None,None,0.07061,0.08414,0.84525,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_4_t16,Favour,Favour,0.99229,0.00265,0.00506,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_4_t18,None,None,0.06784,0.00469,0.92747,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_4_t27,Favour,None,0.32755,0.01752,0.65493,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_4_t40,Favour,Favour,0.99078,0.00147,0.00775,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_4_t44,Favour,None,0.10704,0.01812,0.87484,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_5_t17,Favour,Favour,0.98504,0.00422,0.01074,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_5_t27,None,None,0.0263,0.00617,0.96752,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_5_t3,Favour,Favour,0.98706,0.00159,0.01135,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_5_t30,Favour,Favour,0.94804,0.003,0.04896,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_5_t43,Against,Against,0.00476,0.98712,0.00813,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_6_t23,Favour,Favour,0.98856,0.00304,0.0084,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_6_t27,None,None,0.14327,0.0096,0.84713,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_6_t29,None,None,0.0312,0.00893,0.95987,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t1,Favour,Favour,0.9633,0.00144,0.03526,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t18,None,None,0.25158,0.0068,0.74161,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t2,Favour,Favour,0.97788,0.00228,0.01983,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t21,Favour,None,0.23463,0.00725,0.75812,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t31,None,None,0.03736,0.01765,0.94499,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t38,Favour,Favour,0.98999,0.00181,0.0082,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t49,Favour,None,0.13219,0.00705,0.86075,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_7_t5,Favour,Favour,0.9775,0.00183,0.02067,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_8_t23,None,None,0.0185,0.00706,0.97443,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_8_t25,Favour,None,0.04434,0.03406,0.92159,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_8_t27,None,None,0.01598,0.02214,0.96188,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_8_t44,Favour,Favour,0.95912,0.00285,0.03803,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_8_t9,Favour,None,0.05029,0.00503,0.94469,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_9_t10,Favour,Favour,0.98273,0.00139,0.01588,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_9_t13,Favour,Favour,0.97004,0.00348,0.02648,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_9_t35,Favour,None,0.18066,0.06238,0.75696,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_9_t47,None,None,0.17164,0.00712,0.82124,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+gwstance_5_9_t49,None,None,0.1378,0.00562,0.85658,en,,"GWStance/GWSD (Luo et al. 2020), majority vote of 8 annotators"
+climate_test_0,None,None,0.03126,0.00748,0.96125,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_1,Favour,Against,0.01174,0.96392,0.02434,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_2,Favour,Favour,0.99321,0.00135,0.00544,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_3,None,None,0.04809,0.01352,0.9384,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_4,Favour,None,0.46804,0.00624,0.52572,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_5,Favour,Favour,0.99398,0.00168,0.00434,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_6,Favour,Favour,0.99285,0.00142,0.00573,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_7,Favour,Favour,0.95733,0.00221,0.04046,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_8,None,None,0.04078,0.00988,0.94934,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_9,Favour,Favour,0.98953,0.00123,0.00924,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_10,Favour,Favour,0.93832,0.00231,0.05937,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_11,None,None,0.07774,0.01464,0.90761,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_12,Favour,Favour,0.98982,0.00319,0.00698,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_13,Favour,Favour,0.98412,0.00337,0.01251,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_14,None,None,0.08725,0.00705,0.9057,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_15,Favour,Favour,0.99143,0.00187,0.00671,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_16,Favour,Favour,0.99194,0.0015,0.00657,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_17,Favour,Favour,0.98817,0.00191,0.00992,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_18,Favour,Favour,0.98214,0.00178,0.01609,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_19,None,Favour,0.82809,0.01418,0.15773,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_20,Favour,Favour,0.98792,0.00203,0.01005,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_21,Favour,Favour,0.98193,0.00155,0.01652,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_22,Favour,Favour,0.89516,0.0026,0.10224,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_23,Favour,Favour,0.98337,0.00327,0.01336,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_24,Favour,Favour,0.99369,0.00167,0.00464,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_25,Favour,None,0.18522,0.00864,0.80614,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_26,Favour,Favour,0.99217,0.00177,0.00605,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_27,Favour,Favour,0.86144,0.01338,0.12519,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_28,Favour,Favour,0.86767,0.01365,0.11868,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_29,None,None,0.134,0.00851,0.8575,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_30,Favour,Favour,0.97635,0.00968,0.01397,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_31,None,None,0.03712,0.01295,0.94992,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_32,Favour,Favour,0.98478,0.00132,0.0139,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_33,Favour,None,0.44496,0.00397,0.55107,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_34,Favour,Favour,0.98813,0.00173,0.01014,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_35,Favour,Favour,0.67921,0.01345,0.30734,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_36,Favour,Favour,0.97268,0.00195,0.02537,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_37,Favour,Favour,0.96959,0.00213,0.02828,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_38,None,None,0.04848,0.00663,0.94489,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_39,Favour,Favour,0.99323,0.00161,0.00516,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_40,Favour,None,0.11643,0.00605,0.87751,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_41,Favour,Favour,0.99481,0.00206,0.00313,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_42,None,Favour,0.82267,0.00602,0.17131,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_43,Favour,None,0.20303,0.01102,0.78595,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_44,Favour,Favour,0.98625,0.00235,0.0114,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_45,Favour,Favour,0.97475,0.00301,0.02224,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_46,None,Favour,0.98943,0.00248,0.00809,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_47,Favour,Favour,0.99121,0.00178,0.00701,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_48,Favour,None,0.07646,0.02687,0.89667,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_49,None,None,0.23225,0.0092,0.75855,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_50,None,None,0.07316,0.01817,0.90867,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_51,Favour,None,0.24104,0.00774,0.75122,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_52,Favour,Favour,0.99091,0.00189,0.0072,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_53,Favour,Favour,0.99223,0.00213,0.00564,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_54,Favour,Favour,0.99125,0.00233,0.00642,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_55,None,None,0.10621,0.00853,0.88526,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_56,Favour,Favour,0.98969,0.00275,0.00756,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_57,Favour,Favour,0.95267,0.00246,0.04487,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_58,None,None,0.03456,0.00822,0.95722,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_59,Favour,Favour,0.97161,0.00175,0.02664,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_60,Favour,Favour,0.92976,0.0022,0.06804,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_61,Favour,Favour,0.90811,0.00575,0.08614,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_62,Favour,Favour,0.76043,0.00411,0.23546,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_63,Favour,Favour,0.94923,0.00598,0.04479,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_64,Favour,Favour,0.98022,0.00133,0.01845,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_65,Favour,Favour,0.81818,0.00305,0.17877,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_66,Favour,Favour,0.78019,0.00358,0.21623,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_67,Favour,Favour,0.87475,0.00924,0.11601,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_68,Favour,Favour,0.68035,0.00541,0.31424,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_69,Favour,Favour,0.98986,0.00133,0.00881,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_70,None,None,0.27357,0.00954,0.71689,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_71,Favour,Favour,0.99067,0.0022,0.00713,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_72,Favour,None,0.33307,0.02462,0.64232,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_73,Favour,Favour,0.79549,0.00475,0.19976,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_74,Favour,None,0.48199,0.00694,0.51107,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_75,Favour,Favour,0.86839,0.00266,0.12895,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_76,Favour,Favour,0.9933,0.00167,0.00503,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_77,Favour,Favour,0.8174,0.01936,0.16325,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_78,Favour,Favour,0.95327,0.00225,0.04448,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_79,None,None,0.02954,0.01433,0.95612,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_80,Favour,Favour,0.97912,0.00295,0.01793,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_81,Favour,Favour,0.98468,0.00187,0.01345,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_82,Favour,Favour,0.98697,0.00248,0.01055,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_83,Favour,None,0.07915,0.01278,0.90807,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_84,Favour,Favour,0.99057,0.00172,0.0077,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_85,Favour,Favour,0.82969,0.11747,0.05283,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_86,None,None,0.02236,0.00935,0.96828,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_87,Favour,Favour,0.66576,0.04986,0.28439,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_88,Favour,Favour,0.99274,0.00201,0.00526,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_89,Favour,Favour,0.76925,0.02008,0.21066,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_90,Favour,Favour,0.98545,0.00183,0.01272,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_91,Favour,Favour,0.99194,0.00146,0.00661,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_92,None,None,0.02083,0.22076,0.75841,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_93,Favour,Favour,0.99413,0.00202,0.00386,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_94,Favour,Favour,0.63786,0.00763,0.3545,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_95,Favour,Favour,0.96037,0.00302,0.03662,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_96,Favour,Favour,0.91029,0.01369,0.07603,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_97,Favour,Favour,0.99332,0.0023,0.00438,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_98,None,None,0.10793,0.10115,0.79092,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_99,Against,Favour,0.67047,0.00642,0.32311,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_100,Favour,Favour,0.86957,0.01695,0.11348,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_101,Favour,Favour,0.98723,0.0018,0.01097,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_102,None,None,0.04454,0.00696,0.9485,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_103,Favour,Favour,0.97706,0.00134,0.0216,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_104,Favour,Favour,0.90058,0.00299,0.09644,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_105,Favour,Favour,0.98157,0.00216,0.01627,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_106,Favour,None,0.43996,0.00497,0.55507,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_107,Favour,Favour,0.95709,0.00206,0.04085,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_108,Favour,Favour,0.99005,0.00193,0.00802,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_109,Against,Favour,0.98459,0.00837,0.00704,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_110,None,None,0.046,0.0104,0.9436,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_111,None,None,0.05109,0.00646,0.94244,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_112,Favour,None,0.27157,0.02264,0.70578,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_113,None,None,0.06847,0.00628,0.92525,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_114,None,Favour,0.55175,0.01644,0.43181,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_115,Favour,Favour,0.99324,0.00267,0.00409,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_116,Favour,None,0.22217,0.04721,0.73062,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_117,None,None,0.10944,0.01135,0.87921,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_118,None,None,0.05264,0.0579,0.88946,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_119,Favour,Favour,0.89247,0.0117,0.09583,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_120,Against,Favour,0.43125,0.38328,0.18548,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_121,Favour,Favour,0.99307,0.00211,0.00483,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_122,None,None,0.11804,0.00631,0.87565,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_123,Favour,Favour,0.95417,0.00217,0.04366,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_124,Favour,None,0.13693,0.01042,0.85264,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_125,Favour,Favour,0.96613,0.00176,0.0321,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_126,Favour,Favour,0.99381,0.00205,0.00415,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_127,Against,None,0.03881,0.02457,0.93662,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_128,Favour,Favour,0.9867,0.00202,0.01129,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_129,Favour,Favour,0.99273,0.00209,0.00518,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_130,Favour,Favour,0.98156,0.00173,0.01671,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_131,Favour,Favour,0.99238,0.00189,0.00573,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_132,None,Favour,0.80689,0.00535,0.18776,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_133,Favour,Favour,0.9874,0.00204,0.01056,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_134,Favour,Favour,0.99278,0.00287,0.00436,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_135,None,None,0.13675,0.00696,0.85629,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_136,Against,Against,0.09096,0.87152,0.03751,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_137,Favour,Favour,0.99242,0.00134,0.00624,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_138,Favour,None,0.12447,0.00824,0.86729,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_139,Favour,Favour,0.87279,0.00594,0.12127,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_140,Favour,Favour,0.98919,0.00142,0.00939,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_141,Favour,Favour,0.97409,0.00203,0.02387,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_142,Favour,Favour,0.98313,0.0017,0.01516,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_143,Favour,Favour,0.91559,0.01051,0.07389,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_144,Favour,Favour,0.58964,0.00943,0.40093,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_145,Against,None,0.03019,0.03055,0.93926,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_146,Against,None,0.44416,0.01006,0.54579,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_147,Against,Favour,0.98188,0.00421,0.01391,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_148,Favour,Favour,0.98709,0.00258,0.01032,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_149,Against,Favour,0.7515,0.22443,0.02406,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_150,Favour,None,0.37163,0.00721,0.62116,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_151,Against,Favour,0.74167,0.15053,0.10779,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_152,Favour,None,0.04914,0.0061,0.94476,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_153,Favour,Favour,0.99317,0.00156,0.00528,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_154,Favour,Favour,0.97703,0.00185,0.02112,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_155,None,None,0.14639,0.00913,0.84448,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_156,Favour,Favour,0.99189,0.00184,0.00627,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_157,Against,Against,0.02428,0.96908,0.00663,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_158,Favour,Favour,0.79462,0.00418,0.20121,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_159,Favour,Favour,0.68662,0.01473,0.29865,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_160,Favour,None,0.02725,0.01306,0.95969,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_161,None,None,0.03414,0.0093,0.95657,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_162,None,None,0.0372,0.01177,0.95102,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_163,None,Favour,0.89501,0.0081,0.09689,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_164,None,None,0.09382,0.01157,0.89461,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_165,Favour,Favour,0.98653,0.00162,0.01185,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_166,Favour,Favour,0.56847,0.0066,0.42493,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_167,Favour,Favour,0.97028,0.00263,0.02708,en,,SemEval-2016 Task 6 (via TweetEval)
+climate_test_168,Favour,Favour,0.99324,0.00187,0.0049,en,,SemEval-2016 Task 6 (via TweetEval)

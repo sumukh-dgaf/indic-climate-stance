@@ -22,7 +22,30 @@ Bengali result is **zero-shot cross-lingual transfer**.
 ## Results
 
 <!-- FINAL:START -->
-Not yet generated: run `python src/experiments.py report`.
+5-fold group cross-validation on training pool C (English + Hindi only), macro-F1 mean +/- std:
+
+| Model | macro-F1 | accuracy |
+|---|---|---|
+| M1: TF-IDF + LogReg (class weights) | 0.671 +/- 0.015 | 0.678 |
+| M2: TF-IDF + SMOTE + LogReg | 0.671 +/- 0.013 | 0.679 |
+| M3: Frozen IndicBERT v2 + SMOTE + LogReg | 0.644 +/- 0.009 | 0.660 |
+| M4: Fine-tuned IndicBERT v2 (Round 2 head) | 0.757 +/- 0.018 | 0.763 |
+| M5: SASN: sarcasm-aware stance network (proposed) | 0.747 +/- 0.018 | 0.751 |
+| M5-muril: SASN, encoder google/muril-base-cased | 0.716 +/- 0.021 | 0.726 |
+| M5-xlmrL: SASN, encoder xlm-roberta-large | 0.783 +/- 0.023 | 0.784 |
+
+Chosen: **M5-xlmrL** (highest mean CV macro-F1 (M5-xlmrL)). Final model **M5-xlmrL_D**, evaluated once on every fixed test set (macro-F1 [95% bootstrap CI]; bn_* = zero-shot Bengali):
+
+| Test set | n | macro-F1 [95% CI] | accuracy |
+|---|---|---|---|
+| en_test | 349 | 0.734 [0.67-0.80] | 0.782 |
+| hi_translated | 349 | 0.726 [0.66-0.79] | 0.791 |
+| hi_synthetic | 300 | 0.871 [0.83-0.91] | 0.870 |
+| hi_pilot | 75 | 0.877 [0.79-0.95] | 0.880 |
+| hi_youtube | 114 | 0.530 [0.41-0.66] | 0.737 |
+| bn_translated | 349 | 0.641 [0.58-0.70] | 0.731 |
+| bn_synthetic | 300 | 0.787 [0.74-0.83] | 0.787 |
+| bn_pilot | 75 | 0.823 [0.72-0.90] | 0.827 |
 <!-- FINAL:END -->
 
 No test set is official. Hindi/Bengali tests are machine-translated English (NLLB-200), LLM-generated comments

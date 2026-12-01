@@ -672,7 +672,7 @@ def final_deck():
                   f"kappa {sc['stance_kappa']:.2f}"]
     text(s, 0.55, 1.6, 12.2, 5.2, items, size=19, space=12, pad=0)
 
-    s = new_slide(4, "3 | Model", "SASN: sarcasm branch + emoji features on a multilingual encoder", "")
+    s = new_slide(4, "3 | Model", "SASN: sarcasm branch + emoji features", "")
     image(s, "docs/architecture.png", 1.6, 1.45, h=5.45)
 
     s = new_slide(5, "4 | Cross-validation", f"5-fold group CV on the training pool: {win} wins",
@@ -696,7 +696,7 @@ def final_deck():
     s = new_slide(8, "7 | Error analysis", "Where the final model fails", "")
     image(s, OUT + "final/fig_confusion_final.png", 0.55, 1.5, h=5.4)
 
-    s = new_slide(9, "8 | Deployment", "Web app + API from the laptop; weights on the Hugging Face Hub", "")
+    s = new_slide(9, "8 | Deployment", "Web app and API hosted from the laptop", "")
     items = ["python deploy/run_local.py: public Gradio link (live while the laptop runs it)",
              "Tabs: single comment (label, probabilities, sarcasm, script); input.csv -> output_25.csv; API (gradio_client)",
              "Offline: python src/predict_file.py --input input.csv --out output_25.csv"]

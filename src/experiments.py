@@ -445,6 +445,9 @@ def report():
     if winner:
         res["final_tag"] = finalize(winner, best, tests)
         res["final_test"] = test_results(res["final_tag"], tests)
+        if "hi_youtube" in tests:  # reported for the paper only; the final model was fixed before any test was scored
+            res["youtube_pool_c_vs_d"] = {c: test_results(f"{winner}_{c}", {"hi_youtube": None}).get("hi_youtube")
+                                          for c in ("C", "D")}
     res["transfer"] = {c: {n: v["macro_f1"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer_ci"] = {c: {n: v["ci95"] for n, v in test_results(f"M5_{c}", tests).items()} for c in POOL_CONFIGS}
     res["transfer"] = {c: v for c, v in res["transfer"].items() if v}
