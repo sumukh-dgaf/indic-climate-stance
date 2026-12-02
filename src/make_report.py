@@ -3,6 +3,7 @@
 Every number is read from outputs/round2_results.json (written by src/evaluate.py); nothing is typed by hand.
 Page count is measured with Microsoft Word (PowerShell COM) when available; the body font shrinks in 0.5 pt steps
 until the document is exactly two A4 pages. Run: python src/make_report.py
+Final progress report (two pages, body >= 10 pt, numbers via make_paper.facts()): python src/make_report.py --final
 """
 import json
 import os
@@ -330,5 +331,174 @@ def main():
     print(f"wrote {OUT} (+ PDF export when Word is present)")
 
 
+# ================================================================== final progress report (python src/make_report.py --final)
+FINAL_OUT = "docs/Final_Progress_Report.docx"
+REPO = "https://github.com/sumukh-dgaf/indic-climate-stance"
+
+
+def build_final(F, size):
+    """Two-page final progress report; every number from make_paper.facts() (saved outputs and data files)."""
+    import pandas as pd
+    from make_paper import SHORT, TEAM
+    R, ft, gen, rev, yc, ys, pool, tests = F["R"], F["ft"], F["gen"], F["rev"], F["yt"], F["yts"], F["pool"], F["tests"]
+    cv, win, wcv, cfg, b = R["cv"], F["win"], F["wcv"], F["cfgjson"], F["bench"]
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)
+    sec.left_margin = sec.right_margin = Cm(1.8)
+    sec.top_margin = sec.bottom_margin = Cm(1.5)
+    st = doc.styles["Normal"]
+    st.font.name, st.font.size = "Calibri", Pt(size)
+    st.element.rPr.rFonts.set(qn("w:cs"), "Nirmala UI")
+    st.paragraph_format.space_after, st.paragraph_format.line_spacing = Pt(3), 1.0
+
+    def para(text, bold_lead=None):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        if bold_lead:
+            p.add_run(bold_lead).bold = True
+        p.add_run(text)
+        return p
+
+    def heading(text):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(5), Pt(2)
+        r = p.add_run(text)
+        r.bold, r.font.size, r.font.color.rgb = True, Pt(size + 2), NAVY
+        p.paragraph_format.keep_with_next = True
+
+    def whole(tbl):  # keep a table on one page
+        for row in tbl.rows[:-1]:
+            for c in row.cells:
+                for q in c.paragraphs:
+                    q.paragraph_format.keep_with_next = True
+
+    t = doc.add_paragraph()
+    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = t.add_run("Sarcasm-Aware Cross-Lingual Stance Detection on Climate Change for Hindi and Bengali: "
+                  "Final Progress Report")
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(size + 4), NAVY
+    t = doc.add_paragraph()
+    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    t.add_run(f"Group 25: {TEAM}\nCSET346 Natural Language Processing, Bennett University. Instructor: Dr. Supriya "
+              f"Chanda. Code: {REPO}").font.size = Pt(size - 0.5)
+    para("Classify the stance of a comment toward \"Climate change and global warming is a serious concern.\" as "
+         "Favour, Against or None (macro-F1). Objective: train on English + Hindi only and test on Hindi and Bengali; no "
+         "Bengali text is used for training, validation, SMOTE or model selection, so Bengali is zero-shot.",
+         "Task and objective. ")
+
+    heading("1. Dataset")
+    alld = pd.concat([pool.assign(set="train")] + [d.assign(set=n) for n, d in tests.items()], ignore_index=True)
+    sources = [
+        ("GWStance", "GWStance (English)", "github.com/yiweiluo/GWStance",
+         "news sentences on global warming; majority label of 8 annotators"),
+        ("SemEval", "SemEval-2016 Task 6, climate (English)", "huggingface.co/datasets/cardiffnlp/tweet_eval",
+         "climate tweets with the published gold labels (TweetEval, stance_climate)"),
+        ("machine-translated", "NLLB-200 translations", "huggingface.co/facebook/nllb-200-distilled-600M",
+         "English splits translated after splitting: Hindi for training and test, Bengali for test only"),
+        ("synthetic", "Gemini synthetic comments", "ai.google.dev/gemini-api/docs",
+         f"{gen['generator_model']} comments by label and phenomenon; {gen['judge_model']} judge "
+         f"({100 * gen['judge_agreement_overall']:.1f}% agreement); {rev['reviewed']} test rows human-reviewed"),
+        ("YouTube", "YouTube comments (Hindi)", "developers.google.com/youtube/v3; data/youtube/video_ids.txt",
+         f"{yc['videos_listed']} videos, {yc['downloaded']:,} comments, {yc['kept']:,} Hindi after filters, "
+         f"{ys['total']} labelled by one annotator"),
+        ("team-authored", "Team pilot (Hindi, Bengali)", "data/pilot_indic_stance.csv", "comments written by the team"),
+    ]
+    rows = [["Source and link", "Description", "Train", "Test", "Favour / Against / None"]]
+    cnt = lambda d: " / ".join(f"{int((d.stance == l).sum()):,}" for l in LABELS)  # noqa: E731
+    for prefix, name, link, desc in sources:
+        d = alld[alld.source.str.startswith(prefix)]
+        assert len(d), prefix
+        rows.append([f"{name}\n{link}", desc, f"{int((d.set == 'train').sum()):,}", f"{int((d.set != 'train').sum()):,}",
+                     cnt(d)])
+    rows.append(["Total", "English + Hindi training pool and the fixed test sets", f"{len(pool):,}",
+                 f"{int((alld.set != 'train').sum()):,}", cnt(alld)])
+    assert sum(int(r[2].replace(",", "")) + int(r[3].replace(",", "")) for r in rows[1:-1]) == len(alld)  # sources cover all
+    table(doc, rows, size, [5.0, 5.6, 1.3, 1.3, 3.2])
+    lang, es, sc = alld.language.value_counts(), cfg["early_stopping_split"], ys["self_consistency"]
+    para(f"By language: English {lang.get('en', 0):,}, Hindi {lang.get('hi', 0):,}, Bengali {lang.get('bn', 0):,} (test "
+         f"only). The final model trains on pool {F['cfg']} ({es['train_rows']:,} rows) and early-stops on a "
+         f"{es['val_rows']}-row group validation split; {len(tests)} fixed test sets. Annotation: Favour = warming is "
+         "real and worrying; Against = denies, dismisses or mocks it; None = off-topic, question, neutral fact; sarcasm "
+         f"is labelled by what the writer means. YouTube labels come from one annotator (self-consistency on "
+         f"{sc['of_repeats']} hidden repeats: kappa {sc['stance_kappa']:.2f}); the team blind-reviewed the synthetic "
+         f"test rows (agreement {100 * rev['agreement_with_intended']:.0f}%, {rev['labels_changed']} corrected).",
+         "Statistics and annotation. ")
+
+    heading("2. Models and methodology")
+    from sasn import SARCASM_WEIGHT as SW
+    tr = cfg["training"]
+    para("Preprocessing (same at training and inference): NFC, URLs/@mentions/HTML removed, repeated characters "
+         "collapsed, emoji replaced by text (demoji) plus five emoji features. Input: (English claim, comment). Models: M1 "
+         "TF-IDF + logistic regression (class weights); M2 TF-IDF + SMOTE; M3 frozen IndicBERT v2 + SMOTE (SMOTE only on "
+         "feature vectors); M4 fine-tuned IndicBERT v2; M5 SASN, a sarcasm-aware stance network: encoder, [CLS] + mean "
+         "pooling, a sarcasm branch, an emoji projection and a fused stance head, trained with class-weighted "
+         f"cross-entropy + {SW} x a sarcasm loss masked to rows with a sarcasm label; M5 runs with IndicBERT v2, MuRIL and "
+         f"XLM-R large. Model choice: 5-fold StratifiedGroupKFold on pool C ({R['cv_pool']['n']:,} rows; a sentence and "
+         "its translation share a fold), highest mean macro-F1, test sets never used. The winner "
+         f"{win} was retrained on pool {F['cfg']} on a Colab T4 ({tr['minutes']} min; lr {tr['lr']:g}, micro-batch "
+         f"{tr['batch']} x {tr['grad_accum']} accumulation, {tr['amp_dtype']}, gradient checkpointing) and evaluated once "
+         "on each test set with bootstrap 95% confidence intervals.")
+
+    heading("3. Results")
+    rows = [["Model (5-fold CV, pool C)", "macro-F1", "accuracy", "sarcastic rows acc."]]
+    for k, v in cv.items():
+        sa = R["cv_sarcasm_oof"].get(k)
+        rows.append([f"{k}: {SHORT.get(k, v['name'].split(' (')[0].split(':')[0])}",
+                     f"{v['macro_f1_mean']:.3f} +/- {v['macro_f1_std']:.3f}", f3(v["accuracy_mean"]),
+                     f"{f3(sa['accuracy'])} (n={sa['n']})" if sa else "-"])
+    whole(table(doc, rows, size, [7.0, 3.6, 2.4, 3.4]))
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+    rows = [["Test set (final model, evaluated once)", "n", "macro-F1 [95% CI]", "accuracy"]]
+    for n_, v in ft.items():
+        rows.append([n_ + (" (Bengali zero-shot)" if n_.startswith("bn_") else " (real comments)" if n_ == "hi_youtube" else ""),
+                     str(v["n"]), f"{f3(v['macro_f1'])} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}]", f3(v["accuracy"])])
+    whole(table(doc, rows, size, [7.0, 1.6, 4.4, 3.4]))
+    hi_sets, bn_sets = [f"hi_{x}" for x in ("translated", "synthetic", "pilot")], [f"bn_{x}" for x in ("translated", "synthetic", "pilot")]
+    mean = lambda ns: sum(ft[x]["macro_f1"] for x in ns) / len(ns)  # noqa: E731
+    cd = R["youtube_pool_c_vs_d"]
+    para(f"{win} wins CV ({f3(wcv['macro_f1_mean'])} vs {f3(cv['M4']['macro_f1_mean'])} for M4 and "
+         f"{f3(cv['M1']['macro_f1_mean'])} for TF-IDF); SMOTE did not beat class weights. The final model {R['final_tag']} "
+         f"reaches a mean macro-F1 of {f3(mean(hi_sets))} on Hindi and {f3(mean(bn_sets))} on zero-shot Bengali (same "
+         f"set types), but {f3(ft['hi_youtube']['macro_f1'])} on held-out real YouTube comments (the pool-C model without "
+         f"YouTube training data: {f3(cd['C']['macro_f1'])}; intervals overlap).", "Summary. ")
+
+    heading("4. Challenges")
+    y = ft["hi_youtube"]
+    para(f"Real comments: hi_youtube scores far below the proxy sets; Against is rare ({ys['per_class']['Against']} of "
+         f"{ys['total']} labelled YouTube comments) and the model predicted Against {y['predicted_counts']['Against']} "
+         f"time(s) on that set (Against F1 {f3(y['per_class']['Against']['f1'])}). Zero-shot Bengali: the largest drop is "
+         f"on translated sets, where Against recall falls from {ft['hi_translated']['per_class']['Against']['recall']:.2f} "
+         f"(Hindi) to {ft['bn_translated']['per_class']['Against']['recall']:.2f} (Bengali). Labels: one YouTube annotator, "
+         "so there is no inter-annotator agreement. Compute: XLM-R large was trained with mixed precision, gradient "
+         "accumulation, gradient checkpointing and frozen word embeddings on a free Colab T4; the mDeBERTa tokenizer could "
+         "not be loaded with Transformers 5.20, so that variant was dropped"
+         + (f"; dynamic int8 quantisation cost {b['int8_drop']['hindi_tests']:.3f} (Hindi) and "
+            f"{b['int8_drop']['bengali_tests']:.3f} (Bengali) macro-F1 and was rejected" if b else "")
+         + ". Deployment: Gradio's own share tunnel was blocked by the laptop's antivirus and UDP (QUIC) is blocked on "
+         "the network, so the app is published through a Cloudflare quick tunnel over HTTP/2.")
+
+    heading("5. Next steps")
+    para("Run the 1,000 hidden evaluation rows (input.csv: Id, text) through the public link, with "
+         "src/predict_file.py as the offline backup, and return output_25.csv with every Id in order. Build a larger real "
+         "Hindi and Bengali test set with several annotators to replace the proxy sets; repeat training over several "
+         "seeds; collect more Against and sarcastic comments.")
+    return doc
+
+
+def main_final():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from make_paper import facts
+    F = facts()
+    for size in (11, 10.5, 10):  # never below 10 pt
+        build_final(F, size).save(FINAL_OUT)
+        pages = word_pages(FINAL_OUT)
+        print(f"body {size} pt -> {pages} pages")
+        if pages is None or pages <= 2:
+            break
+    assert pages == 2, f"{FINAL_OUT}: {pages} pages (must be exactly 2 by Word's count, body >= 10 pt)"
+    print(f"wrote {FINAL_OUT} and {FINAL_OUT[:-5]}.pdf")
+
+
 if __name__ == "__main__":
-    main()
+    main_final() if "--final" in sys.argv else main()
