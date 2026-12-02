@@ -130,6 +130,24 @@ def selfcheck():
         assert set(back.label) <= set(LABELS) and (back.label != "").all()
     custom = predict_file(p, os.path.join(d, "o.csv"), stub, labels=["FAVOR", "AGAINST", "NONE"])
     assert set(custom.label) <= {"FAVOR", "AGAINST", "NONE"}
+    # hostile Ids and text: leading zeros, number-like and NA-like Ids, duplicates (kept, in order), a UTF-8 BOM,
+    # a "Text" header, quoted text with commas, quotes and newlines, mixed scripts
+    odd_ids = ["001", "1e5", "0001", "NA", "None", "1.0", "001", "  7", "-3", "1e5"] * 100  # duplicates on purpose
+    odd_txt = ['he said, "garmi bahut hai"', "line one\nline two, with comma", "ये climate change है 😂", "এটা বাংলা, ok?",
+               "", "😡😡", "Global warming is a hoax", "मिश्रित বাংলা mix", "  ", "None"] * 100
+    p = os.path.join(d, "odd.csv")
+    pd.DataFrame({"ID": odd_ids, "Text": odd_txt}).to_csv(p, index=False, encoding="utf-8-sig")  # with BOM
+    assert open(p, "rb").read(3) == b"\xef\xbb\xbf"
+    ids_in, texts_in = read_input(p)
+    assert ids_in == odd_ids and texts_in == odd_txt  # nothing converted, nothing dropped
+    out = os.path.join(d, "output_25.csv")
+    predict_file(p, out, stub)
+    raw = open(out, encoding="utf-8").read()
+    assert raw.startswith("Id,label\n") and not raw.startswith("﻿")  # exact header, no BOM written
+    back = pd.read_csv(out, dtype=str, keep_default_na=False)
+    assert back.Id.tolist() == odd_ids and len(back) == 1000  # duplicates kept, order unchanged
+    custom = predict_file(p, out, stub, labels=["FAVOR", "AGAINST", "NONE"])
+    assert set(custom.label) <= {"FAVOR", "AGAINST", "NONE"}
     pd.DataFrame({"Id": [], "text": []}).to_csv(os.path.join(d, "empty.csv"), index=False)
     assert len(predict_file(os.path.join(d, "empty.csv"), os.path.join(d, "e.csv"), stub)) == 0
     try:
@@ -157,9 +175,11 @@ def main():
         return benchmark(a.model_dir)
     labels = a.labels.split(",")
     assert len(labels) == 3, "--labels needs three names: Favour,Against,None"
+    import torch
+    device = "cpu" if a.int8 or not torch.cuda.is_available() else "cuda"  # int8 is CPU-only
     t0 = time.time()
-    predict_file(a.input, a.out, load_final(a.model_dir, int8=a.int8), labels)
-    print(f"{time.time() - t0:.1f} s")
+    predict_file(a.input, a.out, load_final(a.model_dir, int8=a.int8, device=device), labels)
+    print(f"{time.time() - t0:.1f} s on {device}")
 
 
 if __name__ == "__main__":

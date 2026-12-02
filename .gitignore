@@ -42,3 +42,4 @@ deploy/last_url.txt
 
 # Gradio local cache (certificates, flagged data)
 .gradio/
+deploy/cloudflared.log

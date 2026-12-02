@@ -53,9 +53,12 @@ def classify(comment):
             SCRIPTS[script_id(comment or "", dominant=0.5)])
 
 
-def predict_csv(file):
+def predict_csv(file, labels="Favour,Against,None"):
+    names = [x.strip() for x in (labels or "Favour,Against,None").split(",")]
+    if len(names) != 3 or not all(names):
+        raise gr.Error("Label names: give exactly three, for Favour,Against,None in that order")
     out = os.path.join(tempfile.mkdtemp(), "output_25.csv")
-    predict_file(file if isinstance(file, str) else file.name, out, PREDICT)
+    predict_file(file if isinstance(file, str) else file.name, out, PREDICT, labels=names)
     return out
 
 
@@ -65,7 +68,7 @@ API = """
 from gradio_client import Client, handle_file
 c = Client("SPACE_ID")
 print(c.predict("ये सब मीडिया का ड्रामा है", api_name="/classify"))
-c.predict(handle_file("input.csv"), api_name="/predict_csv")   # returns the path of output_25.csv
+c.predict(handle_file("input.csv"), "Favour,Against,None", api_name="/predict_csv")  # path of output_25.csv
 ```
 **curl** (two steps: submit, then read the result):
 ```bash
@@ -87,8 +90,9 @@ with gr.Blocks(title="Climate stance (Hindi/Bengali)") as demo:
         btn.click(classify, txt, outs, api_name="classify")
     with gr.Tab("CSV file"):
         inp = gr.File(label="input.csv (Id, text)", file_types=[".csv"])
+        names = gr.Textbox(value="Favour,Against,None", label="Label names written for Favour,Against,None (in that order)")
         out = gr.File(label="output_25.csv")
-        gr.Button("Predict all rows").click(predict_csv, inp, out, api_name="predict_csv")
+        gr.Button("Predict all rows").click(predict_csv, [inp, names], out, api_name="predict_csv")
     with gr.Tab("API"):
         api_md = gr.Markdown()
     # filled on every page load, so it shows the public URL that exists only after launch

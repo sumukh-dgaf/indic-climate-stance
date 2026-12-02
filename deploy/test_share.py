@@ -59,7 +59,7 @@ def main(url=None):
     inp = os.path.join(tempfile.mkdtemp(), "input.csv")
     ids = fake_input(inp)
     t0 = time.time()
-    out = c.predict(handle_file(inp), api_name="/predict_csv")
+    out = c.predict(handle_file(inp), "Favour,Against,None", api_name="/predict_csv")
     res["seconds_1000_rows"] = round(time.time() - t0, 1)
     res["output_contract_ok"] = check_output(out, ids)
     res["rows"] = len(ids)
