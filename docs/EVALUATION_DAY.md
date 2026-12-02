@@ -15,7 +15,8 @@ Final model: `M5-xlmrL_D` in `models/final/` (or `models/M5-xlmrL_D/`, downloade
    ```
    Wait for `model loaded on cuda in ... s`, then `PUBLIC URL: https://<random words>.trycloudflare.com`. The same URL
    is in `deploy/last_url.txt`. **Keep this window open**: closing it (or Ctrl+C) takes the link down, and every
-   restart gives a new link.
+   restart gives a new link. A new link can take about a minute before it opens (its name has to reach DNS first);
+   "site can't be reached" in the first minute is normal.
 3. Open the public link **on a phone (mobile data, not the laptop's Wi-Fi)**, type a comment in the *Single comment*
    tab, press *Classify*. You should see a label, three probabilities, a sarcasm probability and the script.
 4. Optional full check (20 comments + a 1,000-row fake file through the public link; overwrites
