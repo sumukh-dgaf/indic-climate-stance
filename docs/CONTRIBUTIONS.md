@@ -1,4 +1,4 @@
-# Individual contributions (Round 2)
+# Individual contributions
 
 Each member owns one area: they can explain it in the evaluation, run its code live, and commit the work listed in
 their task file from their **own** GitHub account. Who committed what is visible in the git history
@@ -6,7 +6,7 @@ their task file from their **own** GitHub account. Who committed what is visible
 
 | Member | Enrolment | Area owned | Task file |
 |---|---|---|---|
-| Sumukh Gupta | S24CSEU0570 | Models and training: data splits, the three training configurations, IndicBERT v2 / MuRIL / TF-IDF runs, the run schedule | [docs/tasks/sumukh.md](tasks/sumukh.md) |
+| Sumukh Gupta | S24CSEU0570 | Models, training and deployment: data splits and configurations, YouTube data collection (scraping) and labelling of 500 comments, SASN model with XLM-R large, 5-fold cross-validation with SMOTE baselines, Colab training, deployment and the prediction pipeline | [docs/tasks/sumukh.md](tasks/sumukh.md) |
 | Neya Tripathi | S24CSEU0609 | Dataset generation and translation: the synthetic Gemini dataset, the machine-translated data, the Hindi human review of the synthetic test set, dataset statistics | [docs/tasks/neya.md](tasks/neya.md) |
 | Aaditya Goel | S24CSEU0614 | Evaluation and error analysis: metrics, confidence intervals, the three comparisons, the misclassified-example study | [docs/tasks/aaditya.md](tasks/aaditya.md) |
 | Kushika Mishra | S24CSEU0652 | Live demo testing: running the demo on 20 new comments and logging the results | [docs/tasks/kushika.md](tasks/kushika.md) |
@@ -14,8 +14,10 @@ their task file from their **own** GitHub account. Who committed what is visible
 
 ## What each area covers in the repository
 
-* **Models and training (Sumukh):** `src/make_splits.py`, `src/train_transformer.py`, `src/baseline.py --config`,
-  `src/predict.py`, `src/run_all.py`, `notebooks/round2_colab.ipynb`.
+* **Models, training and deployment (Sumukh):** `src/make_splits.py`, `src/train_transformer.py`, `src/baseline.py --config`,
+  `src/predict.py`, `src/run_all.py`, `notebooks/round2_colab.ipynb`; final stage: `src/scrape_youtube.py`,
+  `src/merge_labels.py`, `data/youtube/`, `src/data.py`, `src/sasn.py`, `src/experiments.py`,
+  `notebooks/train_final_colab.ipynb`, `src/predict_file.py`, `deploy/`.
 * **Dataset generation and translation (Neya):** `src/generate_synthetic.py`, `src/translate.py`, `src/apply_review.py`,
   `data/synthetic/`, `data/review/`.
 * **Evaluation and error analysis (Aaditya):** `src/evaluate.py`, `outputs/round2_results.md/.json`,

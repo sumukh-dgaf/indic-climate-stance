@@ -1,0 +1,3 @@
+$ python src/predict_file.py --input input.csv --out output_25.csv   # 1,000-row fake input from deploy/test_share.py fake_input (seed 42), 2026-12-02 15:31
+rows 1000; labels {'Favour': 396, 'Against': 347, 'None': 257}; scripts {'Bengali': 396, 'Hindi': 395, 'other': 209}; wrote output_25.csv
+27.1 s on cuda

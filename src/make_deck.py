@@ -622,96 +622,233 @@ else:
     print("outputs/round2_results.json not found: run src/evaluate.py to build the Round 2 deck")
 
 
-# ================================================================== final-system deck (every number from final/results.json)
+
+# ================================================================== final-system deck: exactly 10 slides; every number
+# comes from saved outputs through make_paper.facts() (results.json, dataset stats), deploy/share_test.json and
+# deploy/cli_test.txt; team roles come from docs/CONTRIBUTIONS.md
+EXAMPLES = {"Favour": ("P008", "Should not be taken lightly, it is a very big threat."),
+            "Against": ("P027", "Global warming is all a lie, it was hot before too."),
+            "None": ("P061", "When is the next video coming?")}  # team-written pilot rows (data/pilot_indic_stance.csv)
+REPO = "https://github.com/sumukh-dgaf/indic-climate-stance"
+
+
+def team_roles(path="docs/CONTRIBUTIONS.md"):
+    import re
+    rows = [l.strip("|").split(" | ") for l in open(path, encoding="utf-8").read().splitlines()
+            if re.match(r"\| [A-Z][a-z]+ [A-Z]", l)]
+    assert len(rows) == 5, rows
+    return [(r[0].strip(), r[1].strip(), r[2].strip()) for r in rows]
+
+
 def final_deck():
     global prs, BLANK, FOOTER, TOTAL
-    R = json.load(open(OUT + "final/results.json", encoding="utf-8"))
-    ys = json.load(open(OUT + "youtube_dataset_stats.json")) if os.path.exists(OUT + "youtube_dataset_stats.json") else None
-    bench = json.load(open(OUT + "final/cpu_benchmark.json")) if os.path.exists(OUT + "final/cpu_benchmark.json") else None
-    yc = json.load(open("data/youtube/collection_stats.json"))
-    gen = json.load(open("data/synthetic/generation_stats.json"))
-    cv, ft, win = R["cv"], R["final_test"], R["chosen_model"]
+    import re
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from data import LABELS
+    from make_paper import SHORT, facts
+    from make_model_docs import MODEL_SUBFOLDER
+    from sasn import SARCASM_WEIGHT
+    F = facts()
+    R, ft, gen, rev, yc, ys, pool, tests = F["R"], F["ft"], F["gen"], F["rev"], F["yt"], F["yts"], F["pool"], F["tests"]
+    cv, win, wcv, cfg = R["cv"], F["win"], F["wcv"], F["cfgjson"]
+    share = json.load(open("deploy/share_test.json", encoding="utf-8"))
+    cli = re.search(r"^([\d.]+) s on (\w+)", open("deploy/cli_test.txt", encoding="utf-8").read(), re.M)
+    pilot = pd.read_csv("data/pilot_indic_stance.csv", dtype=str, keep_default_na=False).set_index("id")
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     BLANK = prs.slide_layouts[6]
-    FOOTER, TOTAL = "Final system", 10
+    FOOTER, TOTAL = "Final evaluation", 10
     WARN.clear()
     LIGHT = RGBColor(0xC9, 0xD3, 0xE3)
     f3 = lambda x: f"{x:.3f}"  # noqa: E731
+    lead = lambda head, body, c=TEAL: [(head + "  ", {"bold": True, "color": c}), (body, {})]  # noqa: E731
+    cnt = lambda d: " / ".join(f"{int((d.stance == l).sum()):,}" for l in LABELS)  # noqa: E731
+    hi_sets = [f"hi_{x}" for x in ("translated", "synthetic", "pilot")]
+    bn_sets = [f"bn_{x}" for x in ("translated", "synthetic", "pilot")]
+    mean = lambda ns: sum(ft[n]["macro_f1"] for n in ns) / len(ns)  # noqa: E731
 
+    # 1 title
     s = prs.slides.add_slide(BLANK)
     text(s, 0, 0, 13.333, 7.5, [""], fill=NAVY)
-    text(s, 0.8, 0.7, 11, 0.5, ["CSET346  NATURAL LANGUAGE PROCESSING  |  GROUP 25  |  FINAL"], size=16, color=TEAL, bold=True, pad=0)
-    text(s, 0.8, 1.45, 11.8, 2.2, ["Sarcasm-aware cross-lingual stance detection for Hindi and Bengali"], size=40, color=WHITE,
-         bold=True, pad=0)
-    text(s, 0.8, 3.65, 11.5, 0.9, ["Trained on English + Hindi only; Bengali is zero-shot"], size=22, color=LIGHT, pad=0)
-    text(s, 0.8, 4.75, 4.6, 2.2, ["Sumukh Gupta  |  S24CSEU0570", "Neya Tripathi  |  S24CSEU0609", "Aaditya Goel  |  S24CSEU0614",
-                                  "Kushika Mishra  |  S24CSEU0652", "Eklavya Sharma  |  S24CSEU0798"], size=17, color=WHITE, pad=0)
-    text(s, 5.8, 4.75, 6.8, 2.2, ["B.Tech CSE, Bennett University", "Instructor: Dr. Supriya Chanda",
-                                  "github.com/sumukh-dgaf/indic-climate-stance"], size=17, color=LIGHT, pad=0)
+    text(s, 0.8, 0.6, 11.5, 0.5, ["CSET346  NATURAL LANGUAGE PROCESSING  |  GROUP 25  |  FINAL EVALUATION"], size=16,
+         color=TEAL, bold=True, pad=0)
+    text(s, 0.8, 1.3, 11.8, 2.0, ["Sarcasm-aware cross-lingual stance detection on climate change for Hindi and Bengali"],
+         size=38, color=WHITE, bold=True, pad=0)
+    text(s, 0.8, 3.35, 11.5, 0.6, ["Trained on English + Hindi only; Bengali is zero-shot"], size=22, color=LIGHT, pad=0)
+    text(s, 0.8, 4.3, 5.2, 2.4, [f"{n}  |  {e}" for n, e, _ in team_roles()], size=18, color=WHITE, pad=0, space=6)
+    text(s, 6.3, 4.3, 6.6, 2.4, ["B.Tech CSE, Bennett University", "Instructor: Dr. Supriya Chanda",
+                                 REPO.replace("https://", "")], size=18, color=LIGHT, pad=0, space=6)
 
-    s = new_slide(2, "1 | Objective and data", "English + Hindi to train, Hindi and Bengali to test",
-                  "No Bengali text is used for training, validation, SMOTE or model selection.")
-    rows = [["Data", "Role", "Provenance"], ["GWStance + SemEval (English)", "train + test", "human-labelled"],
-            ["NLLB-200 translations", "hi: train; bn: test", "machine-translated"],
-            [f"Gemini synthetic ({gen['kept_after_quota']:,})", "hi: train; both: test", "LLM-generated, 600 test rows human-reviewed"],
-            [f"YouTube ({yc['downloaded']:,} scraped, {ys['total'] if ys else 0} labelled)", "hi: train + held-out videos",
-             "real comments, one annotator"], ["Team pilot (150)", "test", "team-authored"]]
-    table(s, 0.55, 1.6, 12.2, [4.4, 3.4, 4.4], rows, size=16)
+    # 2 problem
+    s = new_slide(2, "1 | Problem", "One claim, three labels, comments in Hindi and Bengali")
+    text(s, 0.55, 1.55, 12.2, 0.7, [[("Claim:  ", {"bold": True, "color": TEAL}),
+                                     ("\"Climate change and global warming is a serious concern.\"", {"bold": True})]],
+         size=22, fill=PANEL, pad=0.2, anchor=MSO_ANCHOR.MIDDLE)
+    y = 2.45
+    for lab, (pid, gloss) in EXAMPLES.items():
+        assert pilot.loc[pid, "stance"] == lab and pilot.loc[pid, "language"] == "hi"
+        text(s, 0.55, y, 1.6, 1.15, [lab], size=20, bold=True, color=WHITE, fill=LABEL_COLOR[lab],
+             anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER)
+        text(s, 2.25, y, 5.1, 1.15, [pilot.loc[pid, "comment"], [(gloss, {"size": 14, "color": MUTED, "italic": True})]],
+             size=18, anchor=MSO_ANCHOR.MIDDLE, space=2)
+        y += 1.2
+    text(s, 0.55, 6.1, 6.6, 0.6, ["Examples: team-written pilot comments (English glosses in grey)"], size=13,
+         color=MUTED, pad=0)
+    sc = ys["script_split"]
+    text(s, 7.5, 2.45, 5.25, 4.3, [
+        lead("Metric:", "macro-F1 over the three classes"),
+        lead("Objective:", "train on English + Hindi only; test on Hindi and on Bengali zero-shot (no Bengali in "
+                           "training, validation, SMOTE or model selection)"),
+        lead("Why hard:", f"sarcasm ({100 * ys['sarcasm_rate']:.0f}% of real YouTube comments), Romanised Hindi "
+                          f"({sc['romanised']} of {ys['total']}), rare Against class ({ys['per_class']['Against']} of "
+                          f"{ys['total']}), no Bengali training data", CORAL)], size=18, space=14, pad=0)
 
-    s = new_slide(3, "2 | Annotation", "How labels were made and checked", "")
-    items = ["Favour = serious concern; Against = denies, dismisses or mocks it; None = off-topic, question, neutral fact",
-             "Sarcasm is labelled by what the writer means; pollution-only comments are None",
-             f"Gemini synthetic: a second model agreed with the intended label on {100 * gen['judge_agreement_overall']:.1f}%; "
-             "disagreements dropped"]
-    if ys:
-        sc = ys["self_consistency"]
-        items += [f"YouTube: {ys['total']} comments, one annotator; Favour {ys['per_class']['Favour']}, Against "
-                  f"{ys['per_class']['Against']}, None {ys['per_class']['None']}; {100 * ys['sarcasm_rate']:.1f}% sarcastic",
-                  f"Self-consistency on {sc['of_repeats']} hidden repeats: agreement {sc['stance_agreement']:.2f}, "
-                  f"kappa {sc['stance_kappa']:.2f}"]
-    text(s, 0.55, 1.6, 12.2, 5.2, items, size=19, space=12, pad=0)
+    # 3 dataset creation
+    s = new_slide(3, "2 | Dataset creation", "Generative AI, web scraping and other sources")
+    en = pool[pool.family == "EN"]
+    boxes = [("Generative AI (Gemini)", [f"{gen['generated']:,} Hindi/Bengali comments from {gen['generator_model']}, "
+                                         "by label and phenomenon quota (sarcasm, Romanised, negation, emoji, ...)",
+                                         f"A second model ({gen['judge_model']}) agreed with the label on "
+                                         f"{100 * gen['judge_agreement_overall']:.1f}%; {gen['kept_after_quota']:,} kept"]),
+             ("Web scraping (YouTube Data API v3)", [f"{yc['videos_listed']} videos -> {yc['downloaded']:,} comments -> "
+                                                     f"{yc['kept']:,} Hindi after filters -> {ys['total']} labelled",
+                                                     "No usernames or channel ids stored"]),
+             ("English sources", [f"GWStance news sentences (8 annotators) + SemEval-2016 climate tweets: {len(en):,} "
+                                  "rows in training"]),
+             ("Translation + pilot", ["NLLB-200 600M: English splits -> Hindi (training) and Bengali (test only)",
+                                      f"Team pilot: {len(tests['hi_pilot']) + len(tests['bn_pilot'])} written comments, "
+                                      "test only"])]
+    for i, (head, body) in enumerate(boxes):
+        x, y = 0.55 + (i % 2) * 6.2, 1.55 + (i // 2) * 2.35
+        text(s, x, y, 6.0, 2.2, [[(head, {"bold": True, "color": NAVY, "size": 19})]] + body, size=16, fill=PANEL,
+             pad=0.18, space=6)
+    text(s, 0.55, 6.3, 12.2, 0.6, ["External data: GWStance (no licence: rebuilt by script, not redistributed), SemEval "
+                                   "via TweetEval, NLLB-200 (CC-BY-NC), Gemini API, YouTube Data API: research use only"],
+         size=14, color=MUTED, pad=0)
 
-    s = new_slide(4, "3 | Model", "SASN: sarcasm branch + emoji features", "")
-    image(s, "docs/architecture.png", 1.6, 1.45, h=5.45)
+    # 4 annotation + statistics
+    s = new_slide(4, "3 | Annotation and statistics", "Labels, how they were checked, and what we have")
+    sc = ys["self_consistency"]
+    text(s, 0.55, 1.55, 5.6, 5.3, [
+        lead("Favour", "warming or its effects are real and worrying"),
+        lead("Against", "denies, dismisses or mocks it", CORAL), lead("None", "off-topic, question, neutral fact", GREY),
+        "Guidelines: sarcasm by what the writer means; pollution-only = None",
+        f"YouTube: single annotator; {sc['of_repeats']} hidden repeats, self-consistency kappa {sc['stance_kappa']:.2f}",
+        f"Synthetic test: team blind review agreed on {100 * rev['agreement_with_intended']:.0f}% of {rev['reviewed']}; "
+        f"{rev['labels_changed']} labels corrected"], size=17, space=9, pad=0)
+    es = cfg["early_stopping_split"]
+    alld = pd.concat([pool] + list(tests.values()), ignore_index=True)
+    tst = pd.concat(list(tests.values()), ignore_index=True)
+    vc = es["val_class_counts"]
+    trc = " / ".join(f"{int((pool.stance == l).sum()) - vc[l]:,}" for l in LABELS)
+    lang = alld.language.value_counts()
+    rows = [["Split", "Rows", "Favour / Against / None"],
+            [f"Train (pool {F['cfg']})", f"{es['train_rows']:,}", trc],
+            ["Validation (early stopping)", f"{es['val_rows']:,}", " / ".join(f"{vc[l]:,}" for l in LABELS)],
+            [f"Test ({len(tests)} fixed sets)", f"{len(tst):,}", cnt(tst)], ["Total", f"{len(alld):,}", cnt(alld)]]
+    table(s, 6.45, 1.6, 6.3, [2.9, 1.1, 2.3], rows, size=15)
+    text(s, 6.45, 4.45, 6.3, 2.3, [lead("By language:", f"English {lang.get('en', 0):,}, Hindi {lang.get('hi', 0):,}, "
+                                                        f"Bengali {lang.get('bn', 0):,} (test only)"),
+                                   lead("Real YouTube labels:", f"Favour {ys['per_class']['Favour']}, Against "
+                                        f"{ys['per_class']['Against']}, None {ys['per_class']['None']}; "
+                                        f"{len(tests['hi_youtube'])} from {F['yt_test_videos']} held-out videos form "
+                                        "hi_youtube")], size=16, space=10, pad=0)
 
-    s = new_slide(5, "4 | Cross-validation", f"5-fold group CV on the training pool: {win} wins",
-              "Model choice by CV only; test sets never used for the choice.")
-    rows = [["Model", "macro-F1", "accuracy", "EN rows", "HI rows"]]
-    rows += [[f"{k}", f"{f3(v['macro_f1_mean'])} +/- {f3(v['macro_f1_std'])}", f3(v["accuracy_mean"]),
-              f3(v["by_language_mean"]["en"]), f3(v["by_language_mean"]["hi"])] for k, v in cv.items()]
-    table(s, 0.55, 1.55, 12.2, [3.0, 3.0, 2.0, 2.0, 2.0], rows, size=15, row_h=0.42)
-    text(s, 0.55, 6.3, 12.2, 0.6, [f"Rule: {R['choice_rule']}"], size=14, color=MUTED, pad=0)
+    # 5 architecture
+    s = new_slide(5, "4 | Architecture", "SASN: sarcasm-aware stance network")
+    image(s, "docs/architecture.png", 0.55, 1.5, h=5.35)
+    L = {d["name"]: (d["in"], d["out"]) for d in cfg["head_linear_layers"]}
+    text(s, 7.6, 1.6, 5.15, 5.2, [
+        lead("Input", "(claim, comment) pair, preprocessed"),
+        lead("Encoder", f"XLM-R large, {cfg['encoder_layers']} layers, {cfg['encoder_hidden_size']}-d"),
+        lead("Pooling", f"[CLS] + token mean -> {L['sarcasm.0'][0]}"),
+        lead("Sarcasm branch", f"{L['sarcasm.0'][0]} -> {L['sarcasm.0'][1]} -> {L['sarcasm.3'][1]} -> sarcasm prob."),
+        lead("Emoji features", f"{L['emoji'][0]} counts -> {L['emoji'][1]}"),
+        lead("Stance head", f"{L['head.0'][0]} -> {L['head.0'][1]} -> {L['head.3'][1]} classes"),
+        lead("Loss (training)", f"CE + {SARCASM_WEIGHT} x masked sarcasm BCE", CORAL)], size=17, space=9, pad=0)
 
-    s = new_slide(6, "5 | Cross-lingual transfer", "What each training configuration buys (bn_* = zero-shot)", "")
-    image(s, OUT + "final/fig_transfer.png", 0.55, 1.6, w=12.2)
+    # 6 methodology
+    s = new_slide(6, "5 | Methodology", "From raw comment to a chosen model")
+    text(s, 0.55, 1.55, 12.2, 5.3, [
+        lead("Preprocessing:", "NFC, URLs/@mentions/HTML removed, repeated characters collapsed, emoji -> text (demoji) "
+                               "+ 5 emoji features; the same function at training and inference"),
+        lead("Baselines:", "M1 TF-IDF + LogReg (class weights); M2 TF-IDF + SMOTE; M3 frozen IndicBERT v2 + SMOTE "
+                           "(SMOTE only on feature vectors: it cannot create text)"),
+        lead("Fine-tuned:", "M4 IndicBERT v2; M5 SASN on IndicBERT v2, MuRIL or XLM-R large"),
+        lead("Evaluation:", f"5-fold StratifiedGroupKFold on pool C ({R['cv_pool']['n']:,} rows); a sentence and its "
+                            "translation share a fold; macro-F1; bootstrap 95% CI on the tests"),
+        lead("SASN training:", f"sarcasm branch + emoji projection; loss = class-weighted CE + {SARCASM_WEIGHT} x BCE, "
+                               "masked to rows with a sarcasm label"),
+        lead("Decision rule:", "highest mean CV macro-F1; tie-break: an M5 variant within 1 std and at least as accurate "
+                               f"on sarcastic rows. Test sets never used. Winner {win}, retrained on pool {F['cfg']} on a "
+                               "Colab T4, tested once", CORAL)], size=18, space=11, pad=0)
 
-    s = new_slide(7, "6 | Final model on the test sets", f"{R['final_tag']}: macro-F1 with 95% bootstrap intervals",
-                  "Evaluated once. hi_youtube is the only real-comment test set; it is small.")
-    rows = [["Test set", "n", "macro-F1 [95% CI]", "accuracy"]]
-    rows += [[n + (" (zero-shot)" if n.startswith("bn_") else ""), str(v["n"]),
-              f"{f3(v['macro_f1'])} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}]", f3(v["accuracy"])] for n, v in ft.items()]
-    table(s, 0.55, 1.55, 12.2, [4.6, 1.4, 4.0, 2.2], rows, size=15, row_h=0.42)
+    # 7 results
+    s = new_slide(7, "6 | Results", f"CV picks {win}; final model {R['final_tag']} tested once")
+    rows = [["Model (5-fold CV, pool C)", "macro-F1"]] + [
+        [f"{k}: {SHORT.get(k, v['name'].split(' (')[0].split(':')[0])}",
+         f"{f3(v['macro_f1_mean'])} +/- {f3(v['macro_f1_std'])}"] for k, v in cv.items()]
+    table(s, 0.55, 1.55, 5.9, [3.7, 2.2], rows, size=14, row_h=0.4)
+    rows = [["Test set (evaluated once)", "n", "macro-F1 [95% CI]"]] + [
+        [n + (" (zero-shot)" if n.startswith("bn_") else ""), str(v["n"]),
+         f"{f3(v['macro_f1'])} [{v['ci95'][0]:.2f}-{v['ci95'][1]:.2f}]"] for n, v in ft.items()]
+    table(s, 6.7, 1.55, 6.05, [3.0, 0.8, 2.25], rows, size=14, row_h=0.4)
+    text(s, 0.55, 5.95, 12.2, 0.85, [lead("Takeaway:", f"XLM-R large SASN is best in CV ({f3(wcv['macro_f1_mean'])} vs "
+                                          f"TF-IDF {f3(cv['M1']['macro_f1_mean'])}); zero-shot Bengali "
+                                          f"{f3(mean(bn_sets))} vs Hindi {f3(mean(hi_sets))} on the same set types; real "
+                                          f"YouTube comments only {f3(ft['hi_youtube']['macro_f1'])}")],
+         size=17, fill=PANEL, pad=0.15, anchor=MSO_ANCHOR.MIDDLE)
 
-    s = new_slide(8, "7 | Error analysis", "Where the final model fails", "")
-    image(s, OUT + "final/fig_confusion_final.png", 0.55, 1.5, h=5.4)
+    # 8 error analysis
+    s = new_slide(8, "7 | Error analysis", "Where the final model fails")
+    w, h = image(s, OUT + "final/fig_confusion_final.png", 0.55, 1.55, w=7.4)
+    text(s, 0.55, 1.6 + h, 7.4, 0.5, ["Confusion matrices: Hindi tests (top), Bengali zero-shot (bottom)"], size=13,
+         color=MUTED, pad=0)
+    y, ab = ft["hi_youtube"], R["ablation_sarcasm"][win]
+    text(s, 8.2, 1.6, 4.55, 5.2, [
+        lead("Against is weakest:", f"hi_youtube Against F1 {f3(y['per_class']['Against']['f1'])} "
+                                    f"({y['per_class']['Against']['support']} rows, {y['predicted_counts']['Against']} "
+                                    "predicted)", CORAL),
+        lead("Sarcasm:", (f"{ab['hi_youtube']['accuracy']:.2f} accuracy on {ab['hi_youtube']['n']} sarcastic YouTube "
+                          "comments; " if ab.get("hi_youtube") else "") + f"{ab['hi_synthetic']['accuracy']:.2f} / "
+                         f"{ab['bn_synthetic']['accuracy']:.2f} on synthetic Hindi / Bengali "
+                         f"({ab['hi_synthetic']['n']} rows each)"),
+        lead("Real vs proxy:", f"hi_youtube {f3(y['macro_f1'])} vs hi_synthetic {f3(ft['hi_synthetic']['macro_f1'])}"),
+        lead("Bengali:", f"translated set {f3(ft['bn_translated']['macro_f1'])} vs Hindi "
+                         f"{f3(ft['hi_translated']['macro_f1'])}; Against recall "
+                         f"{ft['hi_translated']['per_class']['Against']['recall']:.2f} -> "
+                         f"{ft['bn_translated']['per_class']['Against']['recall']:.2f}")], size=17, space=12, pad=0)
 
-    s = new_slide(9, "8 | Deployment", "Web app and API hosted from the laptop", "")
-    items = ["python deploy/run_local.py: public Gradio link (live while the laptop runs it)",
-             "Tabs: single comment (label, probabilities, sarcasm, script); input.csv -> output_25.csv; API (gradio_client)",
-             "Offline: python src/predict_file.py --input input.csv --out output_25.csv"]
-    if bench:
-        items.append(f"CPU: 1,000 comments in {bench['fp32_seconds_1000_rows_' + str(bench['cpu_threads']) + '_threads']:.0f} s "
-                     f"({bench['cpu_threads']} threads); int8 rejected (macro-F1 drop {bench['int8_drop']['hindi_tests']:.3f} hi)")
-    text(s, 0.55, 1.6, 12.2, 5.2, items, size=19, space=12, pad=0)
+    # 9 deployment + live demo
+    s = new_slide(9, "8 | Deployment  |  LIVE DEMO", "Web app and API through a public Cloudflare link")
+    text(s, 0.55, 1.55, 6.6, 5.3, [
+        lead("Start:", "python deploy/run_local.py -> prints https://....trycloudflare.com (live while the laptop runs it)"),
+        lead("Web app:", "one comment -> label, 3 probabilities, sarcasm, script; CSV tab: input.csv -> output_25.csv"),
+        lead("API:", "gradio_client: /classify and /predict_csv (file, label names)"),
+        lead("Backup:", "python src/predict_file.py --input input.csv --out output_25.csv"),
+        lead("Weights:", f"Google Drive (view-only), subfolder {MODEL_SUBFOLDER}")], size=17, space=12, pad=0)
+    text(s, 7.45, 1.55, 5.3, 1.95, [[("Input / output contract", {"bold": True, "color": NAVY, "size": 19})],
+                                   "input.csv: Id, text (UTF-8)", "output_25.csv: Id, label",
+                                   "every Id, same order; Favour / Against / None"], size=17, fill=PANEL, pad=0.18, space=5)
+    text(s, 7.45, 3.7, 5.3, 1.95, [[("Measured timings", {"bold": True, "color": NAVY, "size": 19})],
+                                   f"Public link: {len(share['comments'])} comments in {share['seconds_20_comments']} s",
+                                   f"Public link: {share['rows']:,}-row file in {share['seconds_1000_rows']} s, Ids in "
+                                   "order: " + ("yes" if share["output_contract_ok"] else "NO"),
+                                   f"Command line ({cli.group(2).upper()}): 1,000 rows in {cli.group(1)} s"],
+         size=17, fill=PANEL, pad=0.18, space=5)
 
-    s = new_slide(10, "9 | Limitations", "Proxy test sets, one annotator, one seed", "")
-    text(s, 0.55, 1.6, 12.2, 5.2, ["Indic tests are translated, synthetic, the team pilot and a small real YouTube set",
-                                   "YouTube labels come from one annotator (self-consistency measured, not inter-annotator)",
-                                   "Single training seed; small sarcastic subsets",
-                                   "GWStance has no licence and NLLB-200 is non-commercial: research use only",
-                                   "Claude (Anthropic) was used as a coding assistant"], size=19, space=12, pad=0)
-    assert len(prs.slides) <= 10
+    # 10 team + limitations + future work
+    s = new_slide(10, "9 | Team, limitations, future work", "Who did what, and what remains")
+    table(s, 0.55, 1.5, 12.2, [2.3, 9.9], [["Member", "Contribution"]] + [[n, r] for n, _, r in team_roles()], size=13,
+          row_h=0.4)
+    text(s, 0.55, 5.15, 6.0, 1.3, [[("Limitations", {"bold": True, "color": CORAL})],
+                                   "Proxy test sets; real YouTube test small, one annotator",
+                                   "Single seed; research use only"], size=15, fill=PANEL, pad=0.15, space=3)
+    text(s, 6.75, 5.15, 6.0, 1.3, [[("Future work", {"bold": True, "color": TEAL})],
+                                   "Larger real Hindi + Bengali test, several annotators",
+                                   "More seeds; more sarcasm and Against data"], size=15, fill=PANEL, pad=0.15, space=3)
+    assert len(prs.slides) == 10
     prs.save(OUT + "Final_Deck.pptx")
     print(f"saved {OUT}Final_Deck.pptx with {len(prs.slides)} slides; fit warnings: {len(WARN)}")
     for w in WARN:
