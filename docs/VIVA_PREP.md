@@ -1,4 +1,86 @@
-# Viva preparation: Milestone 1
+# Viva preparation
+
+CSET346 NLP, group 25, Dr. Supriya Chanda. Every number below is copied from a saved file: `outputs/final/results.json`
+(and `results.md`), `configs/final_model.json`, `outputs/youtube_dataset_stats.json`, `data/youtube/collection_stats.json`,
+`data/synthetic/generation_stats.json`, `data/review/review_stats.json`, `deploy/share_test.json`, `deploy/cli_test.txt`,
+`outputs/final/cpu_benchmark.json`. If a number is not there, say "not measured".
+
+## Final evaluation: the numbers to know
+
+* **Task:** stance toward "Climate change and global warming is a serious concern." (Favour / Against / None),
+  macro-F1. Train on English + Hindi only; Bengali is zero-shot (never in training, validation, SMOTE or model choice).
+* **Data:** training pool D = 5,660 rows (English 2,059, NLLB Hindi translations 2,059, Gemini synthetic Hindi 1,156,
+  YouTube Hindi 386). 7,571 labelled rows in total (Favour 3,108, Against 1,415, None 3,048); English 2,408, Hindi 4,439,
+  Bengali 724. YouTube: 40 videos -> 5,727 comments -> 1,864 Hindi after filters -> 500 labelled by one annotator
+  (Favour 213, Against 40, None 247; 25.2% sarcastic; self-consistency on 25 hidden repeats: agreement 0.80, kappa 0.67).
+  Gemini: 5,180 generated, judge agreement 83.1%, 2,901 kept; team blind review of the 600 synthetic test rows: 91%
+  agreement, 54 labels corrected.
+* **Model choice (5-fold group CV on pool C, 5,274 rows):** M1 TF-IDF 0.671, M2 TF-IDF + SMOTE 0.671, M3 frozen
+  IndicBERT v2 + SMOTE 0.644, M4 fine-tuned IndicBERT v2 0.757, M5 SASN IndicBERT v2 0.747, SASN MuRIL 0.716,
+  **SASN XLM-R large 0.783 +/- 0.023 (chosen)**.
+* **Final model M5-xlmrL_D** (pool D, Colab T4, 14.6 min, best epoch 4, validation macro-F1 0.768), tested once:
+  en_test 0.734; hi_translated 0.726; hi_synthetic 0.871; hi_pilot 0.877; **hi_youtube 0.530 [0.41-0.66]**;
+  bn_translated 0.641; bn_synthetic 0.787; bn_pilot 0.823. Matched set types: Hindi 0.825 vs zero-shot Bengali 0.750.
+* **Deployment:** public link via a Cloudflare quick tunnel: 20 comments in 7.9 s, a 1,000-row file in 6.5 s, Ids in
+  order; command line on the GPU: 1,000 rows in 27.1 s.
+
+## Likely questions per member
+
+### Sumukh Gupta (models, training, deployment)
+
+1. *Why XLM-R large and not MuRIL or IndicBERT?* The rule was fixed before any test set was scored: highest mean 5-fold
+   CV macro-F1. XLM-R large SASN had 0.783 against 0.757 (M4), 0.747 (SASN IndicBERT) and 0.716 (SASN MuRIL).
+2. *Does the sarcasm branch help?* Not shown. SASN on IndicBERT v2 (0.747) did not beat plain M4 (0.757) in CV, and on
+   the sarcastic synthetic rows (19 per language) the differences are inside wide intervals. The gain comes from the
+   larger encoder; I report that honestly.
+3. *How do you guarantee no Bengali in training?* `data.assert_no_bengali` runs on every training pool; pool D contains
+   only the families EN, HI-TR, HI-SYN and HI-YT; Bengali appears only in the bn_* test sets.
+4. *Why is hi_youtube only 0.530?* Real comments differ from the proxies: of its 9 Against rows, 7 were predicted None,
+   and the model predicted Against once on the whole set. Its majority-class floor is 0.273.
+
+### Neya Tripathi (dataset generation and translation)
+
+1. *How was the synthetic data made?* Gemini (gemini-3.5-flash-lite) generated 5,180 Hindi/Bengali comments by label and
+   phenomenon (sarcasm, Romanised, negation, emoji, code-mixed, ...). A different model (gemini-3.1-flash-lite) judged the
+   label from the claim and comment only; disagreements were dropped (83.1% agreement); 2,901 were kept.
+2. *Why translate after splitting?* So a test sentence and its translation can never be on different sides of the split
+   (no leakage); a translation also shares its English sentence's group in cross-validation.
+3. *Why NLLB-200 and not IndicTrans2?* IndicTrans2 is gated on Hugging Face (needs accepted terms, a token and an extra
+   toolkit); `src/translate.py` falls back to NLLB-200 distilled 600M, and the model used is written into every row.
+
+### Aaditya Goel (evaluation and error analysis)
+
+1. *Why macro-F1?* Against is the rare class (40 of 500 YouTube comments); accuracy rewards predicting the majority.
+   Majority-class floors are 0.17-0.27 macro-F1 on our test sets.
+2. *How are the intervals computed?* 1,000 bootstrap resamples of the test rows (seed 42), 95% percentile interval.
+   hi_youtube has only 114 rows, hence [0.41-0.66].
+3. *What are the main errors?* Against -> None on real comments (hi_youtube Against F1 0.200), and Against recall on the
+   translated sets: 0.46 (Hindi) -> 0.31 (Bengali).
+
+### Kushika Mishra (live demo testing)
+
+1. *How do you run the demo?* `python deploy/run_local.py` loads the model, starts the Gradio app and prints a public
+   `https://...trycloudflare.com` link; it is live while the laptop runs it. Steps: `docs/EVALUATION_DAY.md`.
+2. *What does the output guarantee?* `output_25.csv` has the header `Id,label`, one row per input row, the same Ids in the
+   same order; Ids are read as text; label names can be changed (`--labels`, the web-app box, or the API argument).
+3. *What if the link fails?* Restart `run_local.py` (new link), or run `python src/predict_file.py --input input.csv
+   --out output_25.csv` on the laptop and hand in the file. Measured: 6.5 s for 1,000 rows through the link, 27.1 s on
+   the command line.
+
+### Eklavya Sharma (Bengali review, Hindi vs Bengali)
+
+1. *How can a model that never saw Bengali label it?* The encoder (XLM-R large) was pretrained on many languages including
+   Bengali, so Hindi and Bengali comments with the same meaning get similar representations; the stance head trained on
+   English + Hindi transfers. Zero-shot Bengali: 0.641 / 0.787 / 0.823 on translated / synthetic / pilot.
+2. *How big is the Hindi-Bengali gap and where?* 0.825 vs 0.750 on matched set types; largest on the translated sets
+   (0.726 vs 0.641), where Against recall falls from 0.46 to 0.31.
+3. *How was the Bengali synthetic test checked?* A blind review: the review sheet did not show the intended label, so the reviewer was not anchored by it; agreement
+   with the intended label was 90.7% for Bengali (91% overall, 54 labels corrected in 600 rows).
+
+---
+
+# Archive: Milestone 1 preparation
+
 
 Sumukh Gupta, S24CSEU0570. CSET346 NLP, Dr. Supriya Chanda.
 Every number here is from code in this repo (`outputs/*.md`, `outputs/*.json`). If a number is not there, say "not yet measured".
