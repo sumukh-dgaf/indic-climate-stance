@@ -17,6 +17,8 @@ python-dotenv==1.2.4
 openpyxl==3.1.5
 demoji==2.0.0
 imbalanced-learn==0.14.2
+gradio==6.32.0
+gradio_client==2.7.2
 
 # Transformers (Round 2). Installed and run on the development machine (RTX 5050, CPU smoke test + GPU check).
 # torch for an RTX 50-series card needs the CUDA 12.8 build:

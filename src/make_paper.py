@@ -15,6 +15,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import LABELS, POOL_CONFIGS, best_config, load_youtube, test_sets, training_pool, youtube_available  # noqa: E402
+from make_model_docs import MODEL_LINK_TEXT  # noqa: E402
 from make_report import table, word_pages  # noqa: E402
 
 OUT = "docs/Technical_Paper.docx"
@@ -52,7 +53,21 @@ def facts():
     win = R["chosen_model"]
     F["win"], F["wcv"], F["ft"] = win, R["cv"][win], R["final_test"]
     F["yt_test_videos"] = load_youtube()[1].group_id.nunique() if F["youtube"] else 0
+    F["cfgjson"] = load("configs/final_model.json")  # written by src/make_model_docs.py
+    F["versions"] = dict(l.strip().split("==", 1) for l in open("requirements.txt") if "==" in l and not l.startswith("#"))
+    F["cloudflared"] = cloudflared_version()
     return F
+
+
+def cloudflared_version():
+    import shutil
+    import subprocess
+    exe = shutil.which("cloudflared") or r"C:\Program Files (x86)\cloudflared\cloudflared.exe"
+    try:
+        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20).stdout
+        return out.split()[2]  # "cloudflared version 2026.11.2 (built ...)"
+    except Exception:
+        return "(installed separately)"
 
 
 def f3(x):
@@ -140,7 +155,7 @@ def build(F, size):
          "studied climate-activism stance in tweets. SMOTE [8] is the standard oversampling method for imbalanced classes.")
 
     head("3. Dataset")
-    head("3.1 Creation", 2)
+    head("3.1 Dataset creation (generative AI, web scraping, other sources)", 2)
     para(f"Generative AI: {gen['generated']:,} Hindi/Bengali comments were generated with {gen['generator_model']} by "
          f"language, label and phenomenon quota (plain, code-mixed, Romanised, negation, sarcasm, implicit, emoji; for None "
          f"also off-topic, question, neutral fact). Filters removed {gen['removed_format_or_length']} by length, "
@@ -160,7 +175,7 @@ def build(F, size):
             if F["youtube"] else "a 500-comment sample is being labelled and is not yet used.")
          + " Other sources: GWStance news sentences [2], SemEval-2016 climate tweets [1], NLLB-200 translations [7] of the "
          "English splits into Hindi and Bengali (after splitting), and a 150-comment team-authored pilot.")
-    head("3.2 Annotation scheme", 2)
+    head("3.2 Annotation scheme (classes, guidelines, labelling method)", 2)
     para("Favour: the writer treats warming or its effects as real and worrying; Against: denies, dismisses or mocks it; "
          "None: off-topic, questions, neutral facts. Guidelines (docs/LABELLING_GUIDE.md, docs/LABELLING_GUIDE_YOUTUBE.md) "
          "fix hard cases: sarcasm is labelled by what the writer means, pollution-only comments are None, blaming the West "
@@ -174,7 +189,7 @@ def build(F, size):
             "Off-topic Hindi comments were first marked Discard and then relabelled None, as the guide defines; no rows "
             "were discarded." if F["youtube"] else
             "labels; YouTube comments are labelled by one annotator, with hidden repeated items to measure self-consistency."))
-    head("3.3 Statistics", 2)
+    head("3.3 Dataset statistics", 2)
     rows = [["Data (role)", "Language", "Rows", "Favour / Against / None"]]
     cnt = lambda d: " / ".join(str(int((d.stance == l).sum())) for l in LABELS)  # noqa: E731
     for fam, name in (("EN", "English GWStance + SemEval (train)"), ("HI-TR", "NLLB translation (train)"),
@@ -184,15 +199,38 @@ def build(F, size):
             rows.append([name, d.language.iloc[0], f"{len(d):,}", cnt(d)])
     for n, d in tests.items():
         rows.append([f"{n} (test{', zero-shot' if n.startswith('bn_') else ''})", d.language.iloc[0], f"{len(d):,}", cnt(d)])
+    import pandas as pd
+    alld = pd.concat([pool] + list(tests.values()), ignore_index=True)
+    test_n = sum(len(d) for d in tests.values())
+    rows.append(["Total (training pool + test sets)", "all", f"{len(alld):,}", cnt(alld)])
     table(doc, rows, size, [6.3, 2.0, 1.8, 4.6])
     caption(f"Table 1. Training pool {F['cfg']} ({len(pool):,} rows, English + Hindi only) and fixed test sets. Synthetic "
             "test labels are human-reviewed; hi_youtube is the only real-comment test set.")
-    head("3.4 External data", 2)
+    es = F["cfgjson"]["early_stopping_split"]
+    lang = alld.language.value_counts()
+    para(f"In total the study uses {len(alld):,} labelled rows: Favour {int((alld.stance == 'Favour').sum()):,}, Against "
+         f"{int((alld.stance == 'Against').sum()):,}, None {int((alld.stance == 'None').sum()):,}; by language English "
+         f"{lang.get('en', 0):,}, Hindi {lang.get('hi', 0):,}, Bengali {lang.get('bn', 0):,} (Bengali only in test sets). "
+         f"Splits: the final model trains on {es['train_rows']:,} rows of pool {F['cfg']} and early-stops on a "
+         f"{es['val_rows']}-row group validation split (Favour {es['val_class_counts']['Favour']}, Against "
+         f"{es['val_class_counts']['Against']}, None {es['val_class_counts']['None']}); model selection used 5-fold CV on "
+         f"pool C with held-out fold sizes {', '.join(f'{x:,}' for x in R['cv_pool']['folds'])}; the fixed test sets hold "
+         f"{test_n:,} rows.")
+    head("3.4 Use of external data (source, purpose, how incorporated)", 2)
     para("GWStance [2] (English training; no licence file, so it is rebuilt by script and never redistributed); "
          "SemEval-2016 via TweetEval [1] (English training; licence listed as unknown, rebuilt by script); NLLB-200 "
          "distilled 600M [7] (translation; CC-BY-NC-4.0, used for non-commercial research); Gemini API (synthetic comments, "
          "labelled as LLM-generated everywhere); YouTube Data API (public comments, terms of service, no usernames); "
          "pre-trained encoders XLM-R large [4] (MIT), IndicBERT v2 [5] (MIT), MuRIL [6] (Apache-2.0).")
+    head("3.5 Software, pre-trained models and LLMs used", 2)
+    v = F["versions"]
+    para("Software: " + ", ".join(f"{name} {v[pkg]}" for name, pkg in (
+        ("PyTorch", "torch"), ("Hugging Face Transformers", "transformers"), ("scikit-learn", "scikit-learn"),
+        ("imbalanced-learn (SMOTE)", "imbalanced-learn"), ("demoji", "demoji"), ("pandas", "pandas"), ("Gradio", "gradio"))
+        if pkg in v) + f", cloudflared {F['cloudflared']} (public link); Google Colab with a T4 GPU for the final training "
+         "run. Pre-trained models: XLM-R large [4], IndicBERT v2 [5], MuRIL [6], NLLB-200 distilled 600M [7]. LLMs: Gemini "
+         f"({gen['generator_model']} to generate synthetic comments, {gen['judge_model']} as the label judge) and Claude "
+         "(Anthropic) as a coding assistant.")
 
     head("4. Methodology")
     para("Preprocessing (one function for training and inference): Unicode NFC, HTML entities, URLs and @mentions removed, "
@@ -299,14 +337,12 @@ def build(F, size):
             f"{s['rows']:,}-row input.csv {s['seconds_1000_rows']:.0f} s, and the returned output_25.csv "
             + ("kept every Id in order." if s["output_contract_ok"] else "did NOT keep the Ids in order.")
             if s else " End-to-end test through the public link: not yet measured.")
-    hf = load("deploy/hf_model.json")  # written by deploy/upload_model.py after a successful upload
     para("src/predict_file.py reads input.csv (Id, text) and writes output_25.csv (Id, label) with every Id in the same "
          "order. A Gradio application offers a single-comment tab (label, three probabilities, sarcasm probability, "
-         "detected script), a CSV tab with the same input/output contract, and an API (gradio_client). It is hosted from "
-         "a laptop GPU with a public share link (deploy/run_local.py), live while the laptop runs it; "
-         + (f"the weights are public on the Hugging Face Hub ({hf['url']}); " if hf else "")
-         + "deploy/space is a ready-to-deploy Space (Gradio Spaces need a "
-         f"paid tier). {timing}{live}")
+         "detected script), a CSV tab with the same input/output contract, and an API (gradio_client). It runs on the "
+         "laptop GPU and is published through a free Cloudflare quick tunnel (deploy/run_local.py prints the public "
+         "https://*.trycloudflare.com URL; the link is live while the laptop runs it). The model weights are available "
+         f"at {MODEL_LINK_TEXT}. {timing}{live}")
 
     head("9. Limitations and Ethics")
     para("No test set is real, independently annotated Hindi or Bengali social-media data: they are machine translations, "

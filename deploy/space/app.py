@@ -26,8 +26,9 @@ LOCAL = os.path.join(HERE, "..", "..", "models", "final")
 
 
 def model_dir():
-    if os.path.isdir(LOCAL):
-        return LOCAL
+    for d in (LOCAL, os.path.join(HERE, "..", "..", "models", "M5-xlmrL_D")):  # the Drive download is M5-xlmrL_D/
+        if os.path.isdir(d):
+            return d
     from huggingface_hub import snapshot_download
     return snapshot_download(MODEL_REPO)
 

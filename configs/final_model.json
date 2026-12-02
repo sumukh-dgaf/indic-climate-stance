@@ -1,0 +1,152 @@
+{
+ "model": "M5-xlmrL_D",
+ "architecture": "SASN (sarcasm-aware stance network), src/sasn.py",
+ "kind": "M5",
+ "encoder": "xlm-roberta-large",
+ "encoder_hidden_size": 1024,
+ "encoder_layers": 24,
+ "pooling": "[CLS] vector concatenated with the attention-masked token mean",
+ "head_linear_layers": [
+  {
+   "name": "sarcasm.0",
+   "in": 2048,
+   "out": 256
+  },
+  {
+   "name": "sarcasm.3",
+   "in": 256,
+   "out": 64
+  },
+  {
+   "name": "sarcasm_out",
+   "in": 64,
+   "out": 1
+  },
+  {
+   "name": "emoji",
+   "in": 5,
+   "out": 16
+  },
+  {
+   "name": "head.0",
+   "in": 2128,
+   "out": 256
+  },
+  {
+   "name": "head.3",
+   "in": 256,
+   "out": 3
+  }
+ ],
+ "emoji_features": [
+  "emoji_count",
+  "has_laughing",
+  "has_eye_roll_or_smirk",
+  "has_angry",
+  "has_sad_or_crying"
+ ],
+ "head_dropout": [
+  0.1
+ ],
+ "loss": {
+  "stance": "class-weighted cross-entropy",
+  "sarcasm": "binary cross-entropy, masked to rows with a sarcasm label",
+  "sarcasm_weight": 0.5,
+  "label_smoothing": 0.0,
+  "class_weights": {
+   "Favour": 0.8435,
+   "Against": 1.7665,
+   "None": 0.801
+  }
+ },
+ "input": "(claim, comment) pair; claim = 'Climate change and global warming is a serious concern.'",
+ "preprocessing": "src/preprocess.py preprocess(): NFC, HTML entities, demoji (emoji -> text), URLs/@mentions/timestamps removed, 3+ repeated characters -> 2, whitespace",
+ "training": {
+  "lr": 1e-05,
+  "batch": 8,
+  "max_len": 128,
+  "epochs": 5,
+  "warmup": 0.1,
+  "weight_decay": 0.01,
+  "patience": 2,
+  "seed": 42,
+  "label_smoothing": 0.0,
+  "grad_accum": 4,
+  "grad_ckpt": true,
+  "freeze_word_embeddings": true,
+  "amp_dtype": "fp16",
+  "settings_source": "experiments.spec('M5-xlmrL') = {'lr': 1e-05, 'batch': 8, 'grad_accum': 4, 'grad_ckpt': True, 'freeze_word_embeddings': True}",
+  "optimizer": "AdamW, linear warmup/decay",
+  "hardware": "Google Colab T4",
+  "minutes": 14.6
+ },
+ "training_pool": {
+  "config": "D",
+  "families": [
+   "EN",
+   "HI-TR",
+   "HI-SYN",
+   "HI-YT"
+  ],
+  "rows": 5660,
+  "rows_by_family": {
+   "EN": 2059,
+   "HI-TR": 2059,
+   "HI-SYN": 1156,
+   "HI-YT": 386
+  },
+  "languages": {
+   "hi": 3601,
+   "en": 2059
+  }
+ },
+ "early_stopping_split": {
+  "method": "experiments.inner_val: 10% of the pool by group (GroupShuffleSplit, seed 42)",
+  "train_rows": 5061,
+  "val_rows": 599,
+  "val_class_counts": {
+   "Favour": 240,
+   "Against": 87,
+   "None": 272
+  }
+ },
+ "label_mapping": {
+  "Favour": 0,
+  "Against": 1,
+  "None": 2
+ },
+ "chosen_epoch": 4,
+ "chosen_epoch_val_macro_f1": 0.7678,
+ "epochs_log": [
+  {
+   "epoch": 1,
+   "val_macro_f1": 0.6064,
+   "minutes": 2.53
+  },
+  {
+   "epoch": 2,
+   "val_macro_f1": 0.7293,
+   "minutes": 5.14
+  },
+  {
+   "epoch": 3,
+   "val_macro_f1": 0.7401,
+   "minutes": 7.74
+  },
+  {
+   "epoch": 4,
+   "val_macro_f1": 0.7678,
+   "minutes": 10.33
+  },
+  {
+   "epoch": 5,
+   "val_macro_f1": 0.7651,
+   "minutes": 12.92
+  }
+ ],
+ "selection": "chosen among all variants by 5-fold CV macro-F1 on pool C before any test set was scored",
+ "weights": {
+  "file": "models/M5-xlmrL_D/model.pt",
+  "download": "https://drive.google.com/drive/folders/1OO5c3fUtgazUIDcv93FlabehMjsvXi_7?usp=sharing (Google Drive, view-only; the model is in the subfolder final_D/models/M5-xlmrL_D/)"
+ }
+}
