@@ -838,16 +838,10 @@ def final_deck():
                                    f"Command line ({cli.group(2).upper()}): 1,000 rows in {cli.group(1)} s"],
          size=17, fill=PANEL, pad=0.18, space=5)
 
-    # 10 team + limitations + future work
-    s = new_slide(10, "9 | Team, limitations, future work", "Who did what, and what remains")
+    # 10 team
+    s = new_slide(10, "9 | Team", "Who did what")
     table(s, 0.55, 1.5, 12.2, [2.3, 9.9], [["Member", "Contribution"]] + [[n, r] for n, _, r in team_roles()], size=13,
           row_h=0.4)
-    text(s, 0.55, 5.15, 6.0, 1.3, [[("Limitations", {"bold": True, "color": CORAL})],
-                                   "Proxy test sets; real YouTube test small, one annotator",
-                                   "Single seed; research use only"], size=15, fill=PANEL, pad=0.15, space=3)
-    text(s, 6.75, 5.15, 6.0, 1.3, [[("Future work", {"bold": True, "color": TEAL})],
-                                   "Larger real Hindi + Bengali test, several annotators",
-                                   "More seeds; more sarcasm and Against data"], size=15, fill=PANEL, pad=0.15, space=3)
     assert len(prs.slides) == 10
     prs.save(OUT + "Final_Deck.pptx")
     print(f"saved {OUT}Final_Deck.pptx with {len(prs.slides)} slides; fit warnings: {len(WARN)}")
